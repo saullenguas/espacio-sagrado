@@ -110,14 +110,20 @@ function Course() {
                       <p className="text-sm text-slate-500 italic">
                         "Esta lección está esperando que resuene contigo. Cuando sientas el llamado, puedes adquirir este curso o unirte al acceso total."
                       </p>
-                      <div className="flex gap-3 mt-3">
-                        <Link to={`/checkout?type=course&courseId=${id}`} className="text-sm bg-indigo-600 text-white px-4 py-1.5 rounded-lg hover:bg-indigo-700 transition">
-                          Adquirir este curso
-                        </Link>
-                        <Link to="/checkout?type=premium" className="text-sm bg-purple-600 text-white px-4 py-1.5 rounded-lg hover:bg-purple-700 transition">
-                          Obtener acceso total
-                        </Link>
-                      </div>
+                      <div className="flex flex-col gap-2 mt-3">
+  <button
+    className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition"
+    onClick={() => navigate(`/checkout?type=course&courseId=${courseId}`)}
+  >
+    ✨ Adquirir este curso
+  </button>
+  <button
+    className="bg-white text-purple-600 border border-purple-200 px-4 py-1.5 rounded-lg text-xs hover:bg-purple-50 transition"
+    onClick={() => navigate('/checkout?type=premium')}
+  >
+    O bien, obtener acceso total a todos los cursos
+  </button>
+</div>
                     </div>
                   )}
                 </div>

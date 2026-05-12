@@ -12,8 +12,7 @@ import { createUserModel } from '../../domain/userModel'
 export const authAdapter = {
   register: async (email, password) => {
     const cred = await createUserWithEmailAndPassword(auth, email, password)
-    await sendEmailVerification(cred.user)
-    return createUserModel({
+        return createUserModel({
       uid: cred.user.uid,
       email: cred.user.email,
       role: 'student',

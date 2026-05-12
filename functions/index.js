@@ -73,7 +73,84 @@ exports.assignStudentRole = onDocumentCreated(
         await sendEmail(RESEND_API_KEY.value(), {
           to: data.email,
           subject: 'Bienvenido a Espacio Sagrado',
-          html: '<div style="font-family:sans-serif;padding:32px"><h1 style="color:#4f46e5">Bienvenido a Espacio Sagrado</h1><p>Gracias por unirte. Explora los cursos a tu propio ritmo.</p><a href="https://espacio-sagrado.web.app" style="background:#4f46e5;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:16px">Entrar al espacio</a></div>',
+          html: `
+<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#f8f7ff;padding:40px 20px">
+
+  <div style="background:white;border-radius:20px;padding:40px;box-shadow:0 4px 20px rgba(0,0,0,0.06)">
+
+    <div style="text-align:center;margin-bottom:32px">
+      <h1 style="color:#4f46e5;font-size:30px;margin:0">
+        🕊️ Alianza Cristalina
+      </h1>
+
+      <p style="color:#94a3b8;margin-top:10px;font-size:14px;letter-spacing:0.5px">
+        Espacio Sagrado de Consciencia
+      </p>
+    </div>
+
+    <h2 style="color:#1e293b;font-size:24px;margin-bottom:22px;text-align:center">
+      Bienvenido a tu espacio 🌿
+    </h2>
+
+    <p style="color:#475569;line-height:1.8;margin-bottom:18px;font-size:16px">
+      Hola ${displayName || 'hermosa alma'} ✨
+    </p>
+
+    <p style="color:#475569;line-height:1.8;margin-bottom:18px;font-size:16px">
+      Gracias por unirte a <strong>Espacio Sagrado</strong>, un lugar creado para recordar quién eres, expandir tu consciencia y acompañarte en tu camino interior.
+    </p>
+
+    <p style="color:#475569;line-height:1.8;margin-bottom:18px;font-size:16px">
+      Dentro de este espacio encontrarás cursos, activaciones y experiencias diseñadas con intención, presencia y amor.
+    </p>
+
+    <p style="color:#475569;line-height:1.8;margin-bottom:32px;font-size:16px">
+      Explora cada contenido a tu propio ritmo y permite que tu intuición te guíe ✨
+    </p>
+
+    <div style="text-align:center;margin-bottom:36px">
+      <a 
+        href="https://espacio-sagrado.web.app"
+        style="
+          background:linear-gradient(135deg,#4f46e5,#7c3aed);
+          color:white;
+          padding:15px 34px;
+          border-radius:12px;
+          text-decoration:none;
+          display:inline-block;
+          font-weight:600;
+          font-size:16px;
+          box-shadow:0 6px 18px rgba(124,58,237,0.25);
+        "
+      >
+        🌱 Entrar al espacio
+      </a>
+    </div>
+
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:28px 0">
+
+    <div style="text-align:center">
+      <p style="color:#64748b;font-size:14px;margin-bottom:8px">
+        Gracias por formar parte de esta comunidad de expansión y consciencia 💜
+      </p>
+
+      <p style="color:#cbd5e1;font-size:12px">
+        Espacio Sagrado · Arcturus Melquizedec
+      </p>
+
+      <p style="margin-top:12px">
+        <a 
+          href="https://espacio-sagrado.web.app"
+          style="color:#a5b4fc;text-decoration:none;font-size:12px"
+        >
+          espacio-sagrado.web.app
+        </a>
+      </p>
+    </div>
+
+  </div>
+</div>
+`,
         })
       }
     }
@@ -124,7 +201,32 @@ exports.setAdminRole = onCall(
       await sendEmail(RESEND_API_KEY.value(), {
         to: email,
         subject: 'Eres administrador de Espacio Sagrado',
-        html: '<div style="font-family:sans-serif;padding:32px"><h1 style="color:#7c3aed">Has sido nombrado Guardian</h1><p>Se te ha asignado el rol de administrador en Espacio Sagrado.</p><a href="' + passwordLink + '" style="background:#7c3aed;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:16px">' + (isNewUser ? 'Crear contraseña y entrar' : 'Acceder al panel') + '</a><p style="color:#94a3b8;font-size:14px;margin-top:32px">Este enlace expira en 24 horas.</p></div>',
+        html: `
+<div style="font-family:sans-serif;max-width:600px;margin:0 auto;background:#f8f7ff;padding:40px 20px">
+  <div style="background:white;border-radius:16px;padding:40px;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+    <div style="text-align:center;margin-bottom:32px">
+      <h1 style="color:#7c3aed;font-size:28px;margin:0">👑 Alianza Cristalina</h1>
+      <p style="color:#94a3b8;margin-top:8px;font-size:14px">Espacio Sagrado de Consciencia</p>
+    </div>
+    <h2 style="color:#1e293b;font-size:22px;margin-bottom:16px">Has sido nombrado Guardián ✨</h2>
+    <p style="color:#475569;line-height:1.7;margin-bottom:16px">
+      Se te ha asignado el rol de <strong>administrador</strong> en Espacio Sagrado. Desde ahora puedes gestionar cursos, alumnos y el contenido de la plataforma.
+    </p>
+    <div style="text-align:center;margin-bottom:32px">
+      <a href="${passwordLink}" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;padding:14px 32px;border-radius:10px;text-decoration:none;display:inline-block;font-weight:600;font-size:16px">
+        ${isNewUser ? '🌱 Crear contraseña y entrar' : '👑 Acceder al panel'}
+      </a>
+    </div>
+    <p style="color:#94a3b8;font-size:13px;text-align:center;margin-bottom:8px">
+      Este enlace expira en 24 horas.
+    </p>
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0">
+    <p style="color:#cbd5e1;font-size:12px;text-align:center">
+      Espacio Sagrado • <a href="https://espacio-sagrado.web.app" style="color:#a5b4fc;text-decoration:none">alianzacristalina.com</a>
+    </p>
+  </div>
+</div>
+`,
       })
     }
 
@@ -382,17 +484,126 @@ exports.enrollStudentManually = onCall(
     }
 
     let passwordLink = null
-    try {
-      passwordLink = await admin.auth().generatePasswordResetLink(email)
-    } catch (e) {
-      console.warn('No se pudo generar link: ' + e.message)
-    }
+try {
+  passwordLink = await admin.auth().generatePasswordResetLink(email)
+} catch (e) {
+  console.warn('No se pudo generar link: ' + e.message)
+}
 
-    if (passwordLink) {
-      await sendEmail(RESEND_API_KEY.value(), {
-        to: email,
-        subject: 'Tu acceso a Espacio Sagrado está listo',
-        html: '<div style="font-family:sans-serif;padding:32px"><h1 style="color:#4f46e5">Tu espacio te espera</h1><p>Se te ha dado acceso en Espacio Sagrado.</p><a href="' + passwordLink + '" style="background:#4f46e5;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;margin-top:16px">' + (isNewUser ? 'Crear contraseña y entrar' : 'Entrar al espacio') + '</a><p style="color:#94a3b8;font-size:14px;margin-top:32px">Este enlace expira en 24 horas.</p></div>',
+const displayName =
+  userSnap.exists && userSnap.data().name
+    ? userSnap.data().name
+    : 'hermosa alma'
+
+if (passwordLink) {
+  await sendEmail(RESEND_API_KEY.value(), {
+    to: email,
+    subject: 'Tu acceso a Espacio Sagrado está listo',
+    html: `
+<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#f8f7ff;padding:40px 20px">
+  
+  <div style="background:white;border-radius:20px;padding:40px;box-shadow:0 4px 20px rgba(0,0,0,0.06)">
+    
+    <div style="text-align:center;margin-bottom:32px">
+      <h1 style="color:#4f46e5;font-size:30px;margin:0">
+        🕊️ Alianza Cristalina
+      </h1>
+
+      <p style="color:#94a3b8;margin-top:10px;font-size:14px;letter-spacing:0.5px">
+        Espacio Sagrado de Consciencia
+      </p>
+    </div>
+
+    <h2 style="color:#1e293b;font-size:24px;margin-bottom:20px;text-align:center">
+      ${
+        isNewUser
+          ? 'Bienvenido a este espacio de consciencia 💜'
+          : 'Tu acceso ha sido actualizado ✨'
+      }
+    </h2>
+
+    <p style="color:#475569;line-height:1.8;margin-bottom:18px;font-size:16px">
+      Hola ${displayName || 'hermosa alma'} 💜
+    </p>
+
+    <p style="color:#475569;line-height:1.8;margin-bottom:18px;font-size:16px">
+      Nos alegra profundamente darte la bienvenida a <strong>Espacio Sagrado · Arcturus Melquizedec</strong>, un espacio creado para acompañarte en tu proceso de expansión, consciencia y transformación interior.
+    </p>
+
+    <p style="color:#475569;line-height:1.8;margin-bottom:18px;font-size:16px">
+      Tu acceso ha sido activado correctamente y ya puedes explorar los cursos, activaciones y experiencias disponibles dentro de la plataforma.
+    </p>
+
+    <p style="color:#475569;line-height:1.8;margin-bottom:32px;font-size:16px">
+      Cada contenido fue creado con intención, amor y consciencia para acompañarte en este camino ✨
+    </p>
+
+    <div style="text-align:center;margin-bottom:32px">
+      <a 
+        href="${passwordLink}" 
+        style="
+          background:linear-gradient(135deg,#4f46e5,#7c3aed);
+          color:white;
+          padding:15px 34px;
+          border-radius:12px;
+          text-decoration:none;
+          display:inline-block;
+          font-weight:600;
+          font-size:16px;
+          box-shadow:0 6px 18px rgba(124,58,237,0.25);
+        "
+      >
+        ${
+          isNewUser
+            ? '🌱 Crear contraseña y entrar'
+            : '🌿 Entrar al espacio'
+        }
+      </a>
+    </div>
+
+    <div style="background:#f8fafc;border-radius:12px;padding:16px;margin-bottom:28px">
+      <p style="color:#64748b;font-size:13px;line-height:1.6;margin:0">
+        Si el botón no funciona, puedes copiar y pegar este enlace en tu navegador:
+      </p>
+
+      <p style="margin-top:10px;word-break:break-all">
+        <a 
+          href="${passwordLink}" 
+          style="color:#6366f1;font-size:13px;text-decoration:none"
+        >
+          ${passwordLink}
+        </a>
+      </p>
+    </div>
+
+    <p style="color:#94a3b8;font-size:13px;text-align:center;margin-bottom:10px">
+      Este enlace expira en 24 horas.
+    </p>
+
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:28px 0">
+
+    <div style="text-align:center">
+      <p style="color:#64748b;font-size:14px;margin-bottom:8px">
+        Gracias por formar parte de esta comunidad de expansión y consciencia 💜
+      </p>
+
+      <p style="color:#cbd5e1;font-size:12px">
+        Espacio Sagrado · Arcturus Melquizedec
+      </p>
+
+      <p style="margin-top:12px">
+        <a 
+          href="https://espacio-sagrado.web.app" 
+          style="color:#a5b4fc;text-decoration:none;font-size:12px"
+        >
+          espacio-sagrado.web.app
+        </a>
+      </p>
+    </div>
+
+  </div>
+</div>
+`,
       })
     }
 
