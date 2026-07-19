@@ -3,7 +3,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
 import { AuthContext } from "./AuthContext";
 import { authAdapter } from "../infrastructure/firebase/authAdapter";
-import { createUserModel, USER_ROLES, ACCESS_TYPES } from "../domain/userModel";
+import { USER_ROLES, ACCESS_TYPES } from "../domain/userModel";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -31,6 +31,9 @@ export function AuthProvider({ children }) {
     // Usuario nuevo — crear documento base
     const newUser = {
       email: authUser.email,
+      name: authUser.name || null,
+      phone: authUser.phone || null,
+      profileCompleted: Boolean(authUser.name && authUser.phone),
       role: USER_ROLES.STUDENT,
       enrolledCourses: [],
       accessType: ACCESS_TYPES.LIMITED,
@@ -64,14 +67,17 @@ export function AuthProvider({ children }) {
   }, []);
 
   const refreshUser = async () => {
-    if (!user?.uid) return;
+    const currentAuthUser = authAdapter.getCurrentUser();
+    const uid = user?.uid || currentAuthUser?.uid;
+    if (!uid) return;
     try {
       // Forzar recarga del token para obtener claims actualizados
       await authAdapter.refreshToken();
-      const userRef = doc(db, "users", user.uid);
+      const latestAuthUser = authAdapter.getCurrentUser();
+      const userRef = doc(db, "users", uid);
       const userSnap = await getDoc(userRef);
       if (userSnap.exists()) {
-        setUser(prev => ({ ...prev, ...userSnap.data() }));
+        setUser(prev => ({ ...(prev || latestAuthUser), ...userSnap.data() }));
       }
     } catch (error) {
       console.error("Error al refrescar usuario:", error);
@@ -84,6 +90,7 @@ export function AuthProvider({ children }) {
     authError,
     refreshUser,
     login: authAdapter.login,
+    loginWithGoogle: authAdapter.loginWithGoogle,
     register: authAdapter.register,
     logout: authAdapter.logout,
     resetPassword: authAdapter.resetPassword,

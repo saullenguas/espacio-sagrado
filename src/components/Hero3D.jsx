@@ -1,4 +1,4 @@
-const Hero3D = ({ src, alt = "Espacio Sagrado Arcturus Melquizedec" }) => {
+const Hero3D = ({ src, alt = "Arcturus Melquizedec" }) => {
   if (!src) return null;
 
   return (

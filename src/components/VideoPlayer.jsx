@@ -1,89 +1,104 @@
-import { memo } from 'react'
-import { useState, useRef, useEffect } from 'react';
-// ✅ RUTA CORREGIDA: apunta a services
-import { getVideoEmbedUrl } from '../services/videoEmbed';
+import { memo, useEffect, useRef, useState } from 'react'
+import { getVideoEmbedUrl } from '../services/videoEmbed'
 
-const VideoPlayer = ({ url, title = "Video de la lección" }) => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-  const containerRef = useRef(null);
-  const iframeRef = useRef(null);
+const VideoPlayer = ({ url, title = 'Video de la lección' }) => {
+  const [isLoading, setIsLoading] = useState(true)
+  const [hasError, setHasError] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
+  const containerRef = useRef(null)
 
-  // Detectar cuando el contenedor es visible (Intersection Observer)
+  const embedUrl = url ? getVideoEmbedUrl(url) : null
+
   useEffect(() => {
+    if (!embedUrl) return undefined
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
+          setIsVisible(true)
+          observer.disconnect()
         }
       },
       { rootMargin: '200px' }
-    );
+    )
 
     if (containerRef.current) {
-      observer.observe(containerRef.current);
+      observer.observe(containerRef.current)
     }
 
-    return () => observer.disconnect();
-  }, []);
+    return () => observer.disconnect()
+  }, [embedUrl])
 
-  const embedUrl = url ? getVideoEmbedUrl(url) : null;
-
-  if (!embedUrl) return null;
+  if (!embedUrl) {
+    return (
+      <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-6 text-center">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-2xl shadow-sm">
+          ✨
+        </div>
+        <p className="font-medium text-amber-800">Video no disponible por ahora.</p>
+        <p className="mt-1 text-sm text-amber-700/80">
+          Revisa que la URL del video sea valida.
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div
       ref={containerRef}
-      className="relative w-full aspect-video rounded-xl overflow-hidden shadow-md bg-slate-100"
+      className="relative w-full min-h-[260px] sm:min-h-0 sm:aspect-video overflow-hidden rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 shadow-[0_18px_45px_rgba(79,70,229,0.18)]"
     >
-      {/* Placeholder mientras no se ha cargado el iframe */}
       {!isVisible && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-200">
-          <div className="text-center">
-            <span className="text-5xl">🎬</span>
-            <p className="text-slate-500 text-sm mt-2">Video disponible</p>
+        <div className="absolute inset-0 flex items-center justify-center p-6">
+          <div className="text-center text-white">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/12 text-3xl ring-1 ring-white/20">
+              ▶
+            </div>
+            <p className="text-sm font-medium tracking-wide text-indigo-100">
+              El video estara listo cuando llegues a este momento.
+            </p>
+            <p className="mt-2 text-xs text-indigo-200/70">
+              Respira y avanza a tu propio ritmo.
+            </p>
           </div>
         </div>
       )}
 
-      {/* Iframe (solo se carga cuando es visible) */}
       {isVisible && (
         <iframe
-          ref={iframeRef}
           src={embedUrl}
           title={title}
-          className="absolute top-0 left-0 w-full h-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          className="absolute left-0 top-0 h-full w-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
           onLoad={() => setIsLoading(false)}
           onError={() => setHasError(true)}
         />
       )}
 
-      {/* Indicador de carga */}
       {isVisible && isLoading && !hasError && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-900/20 backdrop-blur-sm">
-          <div className="animate-spin h-8 w-8 border-4 border-indigo-600 border-t-transparent rounded-full" />
+        <div className="absolute inset-0 flex items-center justify-center bg-slate-950/35 backdrop-blur-sm">
+          <div className="h-9 w-9 animate-spin rounded-full border-4 border-white/70 border-t-transparent" />
         </div>
       )}
 
-      {/* Mensaje de error */}
       {hasError && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-100">
-          <div className="text-center p-4">
-            <span className="text-4xl">⚠️</span>
-            <p className="text-slate-600 mt-2">No se pudo cargar el video.</p>
-            <p className="text-slate-400 text-sm mt-1">Verifica la URL o intenta más tarde.</p>
+        <div className="absolute inset-0 flex items-center justify-center bg-slate-50 p-6">
+          <div className="text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-2xl">
+              !
+            </div>
+            <p className="font-medium text-slate-700">No pudimos abrir este video.</p>
+            <p className="mt-1 text-sm text-slate-500">
+              Revisa la URL o intenta de nuevo mas tarde.
+            </p>
           </div>
         </div>
       )}
     </div>
-  );
-};
-
+  )
+}
 
 export default memo(VideoPlayer)
-// y agregar al import: import { memo } from 'react'

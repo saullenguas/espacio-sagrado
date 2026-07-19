@@ -29,6 +29,34 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(protectedFields);
     }
 
+    function isSafeUserCreate() {
+      let data = request.resource.data;
+      return data.role == 'student'
+          && data.accessType == 'limited'
+          && data.enrolledCourses is list
+          && data.enrolledCourses.size() == 0
+          && data.premiumExpiry == null
+          && data.email is string
+          && data.email.size() > 0;
+    }
+
+    function hasActiveFullAccess(u) {
+      // premiumExpiry null, ausente o mal tipado -> false por diseno
+      return u.accessType == 'all'
+          && u.premiumExpiry is timestamp
+          && u.premiumExpiry > request.time;
+    }
+
+    function canAccessLesson(uid, courseId) {
+      let u = userDoc(uid);
+      return isAuthenticated()
+          && u != null
+          && (
+            hasActiveFullAccess(u) ||
+            (u.enrolledCourses is list && courseId in u.enrolledCourses)
+          );
+    }
+
     // ─────────────────────────────────────────────
     // USUARIOS
     // ─────────────────────────────────────────────
@@ -36,7 +64,7 @@ service cloud.firestore {
       allow read: if isOwner(userId) || isAdmin();
 
       // Registro: el usuario puede crear su propio documento
-      allow create: if isOwner(userId) || isAdmin();
+      allow create: if isAdmin() || (isOwner(userId) && isSafeUserCreate());
 
       // El usuario puede actualizar su perfil PERO no campos sensibles
       // Solo el admin (o Cloud Functions con admin SDK) puede modificar
@@ -60,13 +88,7 @@ service cloud.firestore {
 
         match /lessons/{lessonId} {
           // Verifica acceso con protección contra documentos inexistentes
-          allow read: if isAdmin() || (
-            isAuthenticated() &&
-            userDoc(request.auth.uid) != null && (
-              userDoc(request.auth.uid).accessType == 'all' ||
-              courseId in userDoc(request.auth.uid).enrolledCourses
-            )
-          );
+          allow read: if isAdmin() || canAccessLesson(request.auth.uid, courseId);
           allow write: if isAdmin();
         }
       }
@@ -75,14 +97,101 @@ service cloud.firestore {
     // ─────────────────────────────────────────────
     // CONFIGURACIÓN
     // ─────────────────────────────────────────────
+    match /lessonReflections/{reflectionId} {
+      allow read: if isAdmin()
+                  || (resource.data.status == 'approved'
+                      && resource.data.showOnCourse == true)
+                  || (isAuthenticated() && resource.data.userId == request.auth.uid);
+
+      allow create: if isAuthenticated()
+                    && request.resource.data.keys().hasOnly([
+                      'courseId',
+                      'moduleId',
+                      'lessonId',
+                      'userId',
+                      'userName',
+                      'userEmail',
+                      'text',
+                      'status',
+                      'showOnCourse',
+                      'createdAt',
+                      'updatedAt'
+                    ])
+                    && request.resource.data.courseId is string
+                    && request.resource.data.moduleId is string
+                    && request.resource.data.lessonId is string
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.userName is string
+                    && request.resource.data.userName.size() <= 100
+                    && request.resource.data.userEmail is string
+                    && request.resource.data.userEmail.size() <= 200
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 1200
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.showOnCourse == false
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time
+                    && canAccessLesson(request.auth.uid, request.resource.data.courseId);
+
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
     match /settings/{document} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
+    match /announcements/{announcementId} {
+      allow read: if isAdmin()
+                  || resource.data.active == true;
+      allow write: if isAdmin();
+    }
+
+    match /eventRegistrations/{registrationId} {
+      allow read: if isAdmin()
+                  || (isAuthenticated() && resource.data.userId == request.auth.uid);
+      allow create: if request.resource.data.keys().hasOnly([
+                      'eventId',
+                      'userId',
+                      'name',
+                      'email',
+                      'phone',
+                      'country',
+                      'source',
+                      'createdAt',
+                      'updatedAt'
+                    ])
+                    && request.resource.data.eventId is string
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 100
+                    && request.resource.data.email is string
+                    && request.resource.data.email.size() > 0
+                    && request.resource.data.email.size() <= 180
+                    && request.resource.data.phone is string
+                    && request.resource.data.phone.size() <= 40
+                    && request.resource.data.country is string
+                    && request.resource.data.country.size() <= 80
+                    && request.resource.data.source == 'event_page'
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time
+                    && (
+                      request.resource.data.userId == null
+                      || (isAuthenticated() && request.resource.data.userId == request.auth.uid)
+                    );
+      allow update, delete: if isAdmin();
+    }
+
     // ─────────────────────────────────────────────
     // TODO LO DEMÁS — denegado
     // ─────────────────────────────────────────────
+    match /communityEmailLogs/{logId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -4,14 +4,44 @@ import { doc, getDoc, setDoc } from 'firebase/firestore'
 const SETTINGS_ID = 'global'
 
 const defaultSettings = {
-  schoolName: 'Luz y Consciencia',
-  heroPhrase: 'Un espacio para recordar quién eres',
-  logoUrl: ''
+  schoolName: 'Arcturus Melquizedec',
+  heroPhrase: 'Un espacio para recordar quien eres',
+  logoUrl: '',
+  premiumPromotion: null,
+  premiumPlans: {
+    monthly: {
+      label: 'Mensual',
+      stripePriceId: '',
+      displayPrice: 999,
+      displayCurrency: 'MXN',
+      interval: 'month',
+      intervalCount: 1,
+      active: true,
+    },
+    '6m': {
+      label: 'Semestral',
+      stripePriceId: '',
+      displayPrice: 5555,
+      displayCurrency: 'MXN',
+      interval: 'month',
+      intervalCount: 6,
+      active: true,
+    },
+    '1y': {
+      label: 'Anual',
+      stripePriceId: '',
+      displayPrice: 11000,
+      displayCurrency: 'MXN',
+      interval: 'year',
+      intervalCount: 1,
+      active: true,
+    },
+  },
 }
 
 let settingsCache = null
 let settingsCacheTime = null
-const CACHE_TTL = 5 * 60 * 1000 // 5 minutos
+const CACHE_TTL = 5 * 60 * 1000
 
 export const getSettings = async () => {
   const now = Date.now()
@@ -22,7 +52,15 @@ export const getSettings = async () => {
     const docRef = doc(db, 'settings', SETTINGS_ID)
     const docSnap = await getDoc(docRef)
     if (docSnap.exists()) {
-      settingsCache = { ...defaultSettings, ...docSnap.data() }
+      const data = docSnap.data()
+      settingsCache = {
+        ...defaultSettings,
+        ...data,
+        premiumPlans: {
+          ...defaultSettings.premiumPlans,
+          ...(data.premiumPlans || {}),
+        },
+      }
       settingsCacheTime = now
       return settingsCache
     }

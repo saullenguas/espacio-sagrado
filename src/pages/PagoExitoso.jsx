@@ -1,13 +1,20 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useSearchParams, Link, useNavigate } from 'react-router-dom'
+import { doc, setDoc, getDoc, updateDoc, arrayUnion } from 'firebase/firestore'
 import { useAuth } from '../hooks/useAuth'
 import { verifyAndGrantAccess } from '../services/paymentService'
-import { doc, setDoc, getDoc, updateDoc, arrayUnion } from 'firebase/firestore'
 import { db } from '../firebase/config'
 
-const PAYMENT_MODE = import.meta.env.VITE_PAYMENT_MODE || 'simulation'
+const IS_DEV = import.meta.env.DEV === true
+const PAYMENT_MODE = (IS_DEV && import.meta.env.VITE_PAYMENT_MODE === 'simulation')
+  ? 'simulation'
+  : 'production'
 
 const grantAccessSimulated = async (userId, metadata) => {
+  if (!IS_DEV) {
+    return { success: false, error: 'not_available' }
+  }
+
   const { type, courseId, duration = '1y' } = metadata
   const userRef = doc(db, 'users', userId)
   const userSnap = await getDoc(userRef)
@@ -33,11 +40,8 @@ const grantAccessSimulated = async (userId, metadata) => {
     return { type: 'course', courseId }
   }
 
-  // Documento existe — usar updateDoc con arrayUnion
   if (type === 'course' && courseId) {
-    await updateDoc(userRef, {
-      enrolledCourses: arrayUnion(courseId)
-    })
+    await updateDoc(userRef, { enrolledCourses: arrayUnion(courseId) })
     return { type: 'course', courseId }
   }
 
@@ -45,10 +49,7 @@ const grantAccessSimulated = async (userId, metadata) => {
     const expiry = new Date()
     if (duration === '6m') expiry.setMonth(expiry.getMonth() + 6)
     else expiry.setFullYear(expiry.getFullYear() + 1)
-    await updateDoc(userRef, {
-      accessType: 'all',
-      premiumExpiry: expiry
-    })
+    await updateDoc(userRef, { accessType: 'all', premiumExpiry: expiry })
     return { type: 'premium', expiresAt: expiry }
   }
 
@@ -65,18 +66,18 @@ function PagoExitoso() {
 
   const processPayment = useCallback(async () => {
     try {
-      const simulated = searchParams.get('simulated')
+      const isSimulated = IS_DEV && searchParams.get('simulated') === 'true'
       const sessionId = searchParams.get('session_id') || searchParams.get('payment_id')
       const provider = searchParams.get('provider') || 'stripe'
 
       let result
 
-      if (simulated === 'true') {
+      if (isSimulated) {
         if (PAYMENT_MODE !== 'simulation') {
-          throw new Error('Pago simulado no permitido en modo producción')
+          throw new Error('Pago simulado no permitido en modo produccion')
         }
         const metadataStr = searchParams.get('metadata')
-        if (!metadataStr) throw new Error('Metadata de simulación no encontrada')
+        if (!metadataStr) throw new Error('Metadata de simulacion no encontrada')
         const metadata = JSON.parse(metadataStr)
 
         if (!metadata.userId || metadata.userId !== user.uid) {
@@ -84,7 +85,6 @@ function PagoExitoso() {
         }
 
         result = await grantAccessSimulated(user.uid, metadata)
-
       } else if (sessionId) {
         result = await verifyAndGrantAccess(sessionId, provider)
         if (!result.success) throw new Error('El pago no pudo ser verificado')
@@ -92,28 +92,39 @@ function PagoExitoso() {
         throw new Error('No se encontraron datos de pago')
       }
 
-      // Esperar a que Firestore propague y refrescar el contexto dos veces
-      await refreshUser()
-      await new Promise(r => setTimeout(r, 500))
-      await refreshUser()
+      const waitForAccess = async (maxAttempts = 5, delayMs = 1000) => {
+        for (let i = 0; i < maxAttempts; i++) {
+          await new Promise(r => setTimeout(r, delayMs))
+          await refreshUser()
+          const userSnap = await getDoc(doc(db, 'users', user.uid))
+          const data = userSnap.data()
+          const accessConfirmed =
+            (result.type === 'course' && data?.enrolledCourses?.includes(result.courseId)) ||
+            (result.type === 'premium' && data?.accessType === 'all')
+          if (accessConfirmed) return
+        }
+      }
+
+      await waitForAccess()
 
       if (result.type === 'course') {
-        setMessage('¡Te has inscrito correctamente al curso! 🌿')
+        setMessage('Te has inscrito correctamente al curso.')
         setDetail('Ya puedes acceder a todos los módulos y lecciones.')
       } else if (result.type === 'premium') {
-        setMessage('¡Ahora tienes acceso total a todos los cursos! 💎')
+        setMessage('Ahora tienes acceso total a todos los cursos.')
         const expiry = result.expiresAt
           ? new Date(result.expiresAt).toLocaleDateString('es-MX', {
-              year: 'numeric', month: 'long', day: 'numeric'
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
             })
           : null
-        setDetail(expiry ? `Tu acceso es válido hasta el ${expiry}.` : null)
+        setDetail(expiry ? `Tu acceso es valido hasta el ${expiry}.` : null)
       } else {
-        setMessage('¡Pago procesado con éxito!')
+        setMessage('Pago procesado con exito.')
       }
 
       setStatus('exito')
-
     } catch (error) {
       console.error('Error procesando pago:', error)
       setStatus('error')
@@ -125,7 +136,7 @@ function PagoExitoso() {
   useEffect(() => {
     if (loading) return
     if (!user) {
-      navigate(`/login?redirect=/pago-exitoso?${searchParams.toString()}`, { replace: true })
+      navigate(`/login?redirect=${encodeURIComponent(`/pago-exitoso?${searchParams.toString()}`)}`, { replace: true })
       return
     }
     processPayment()
@@ -147,8 +158,8 @@ function PagoExitoso() {
       <div className="bg-white rounded-2xl shadow-xl p-10 max-w-md w-full text-center">
         {status === 'exito' ? (
           <>
-            <div className="text-6xl mb-4">✨</div>
-            <h1 className="text-2xl font-bold text-slate-800">¡Gracias por confiar en este espacio!</h1>
+            <div className="text-4xl mb-4">OK</div>
+            <h1 className="text-2xl font-bold text-slate-800">Gracias por confiar en este espacio.</h1>
             <p className="text-slate-600 mt-3">{message}</p>
             {detail && <p className="text-slate-500 text-sm mt-2">{detail}</p>}
             <Link
@@ -160,8 +171,8 @@ function PagoExitoso() {
           </>
         ) : (
           <>
-            <div className="text-6xl mb-4">😔</div>
-            <h1 className="text-2xl font-bold text-slate-800">Algo no salió como esperábamos</h1>
+            <div className="text-4xl mb-4">!</div>
+            <h1 className="text-2xl font-bold text-slate-800">Algo no salio como esperabamos</h1>
             <p className="text-slate-600 mt-3">{message}</p>
             {detail && <p className="text-slate-500 text-sm mt-2">{detail}</p>}
             <Link

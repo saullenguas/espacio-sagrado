@@ -16,6 +16,9 @@ export const ACCESS_TYPES = {
 export const createUserModel = (data = {}) => ({
   uid: data.uid || data.id || null,
   email: data.email || null,
+  name: data.name || null,
+  phone: data.phone || null,
+  profileCompleted: data.profileCompleted || false,
   role: data.role || USER_ROLES.STUDENT,
   accessType: data.accessType || ACCESS_TYPES.LIMITED,
   enrolledCourses: data.enrolledCourses || [],
@@ -65,6 +68,9 @@ export const userAdapter = {
     return {
       uid: raw.uid,
       email: raw.email,
+      name: raw.name || null,
+      phone: raw.phone || null,
+      profileCompleted: raw.profileCompleted || false,
       role: raw.role ?? USER_ROLES.STUDENT,
       accessType: raw.accessType ?? ACCESS_TYPES.LIMITED,
       enrolledCourses: raw.enrolledCourses || [],
@@ -81,6 +87,9 @@ export const userAdapter = {
     return {
       uid: user.uid,
       email: user.email,
+      name: user.name || null,
+      phone: user.phone || null,
+      profileCompleted: user.profileCompleted || false,
       role: user.role,
       accessType: user.accessType,
       enrolledCourses: user.enrolledCourses,

@@ -14,25 +14,136 @@
   100% { transform: translateY(0px) rotateY(0deg) rotateX(0deg); }
 }
 
+
 /* 🌿 Estilos base */
 body {
+
   font-family: 'Cormorant Garamond', serif;
+
   font-size: 1.25rem;
+
   line-height: 1.8;
-  background-color: #faf6f2;
-  color: #2c2c2c;
+
+  color: #253248;
+
+  background:
+
+    radial-gradient(
+      circle at 50% -12%,
+      rgba(255, 244, 205, 0.34),
+      transparent 34%
+    ),
+
+    radial-gradient(
+      circle at 96% 18%,
+      rgba(124, 92, 255, 0.06),
+      transparent 32%
+    ),
+
+    radial-gradient(
+      circle at 8% 82%,
+      rgba(30, 111, 217, 0.045),
+      transparent 34%
+    ),
+
+    #faf6f2;
+
+  background-attachment: fixed;
+
+  -webkit-font-smoothing: antialiased;
+
+  -moz-osx-font-smoothing: grayscale;
+
 }
 
 h1, h2, h3, h4, h5, h6, .school-name {
   font-family: 'Playfair Display', serif;
   font-weight: 700;
   letter-spacing: 0.5px;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
 }
 
-h1 { font-size: 2.8rem; }
-h2 { font-size: 2.2rem; }
-h3 { font-size: 1.8rem; }
-h4 { font-size: 1.4rem; }
+h1:not([class*="text-"]) { font-size: 2.8rem; }
+h2:not([class*="text-"]) { font-size: 2.2rem; }
+h3:not([class*="text-"]) { font-size: 1.8rem; }
+h4:not([class*="text-"]) { font-size: 1.4rem; }
+
+@media (max-width: 640px) {
+  body {
+    font-size: 1.12rem;
+    line-height: 1.72;
+  }
+
+  h1:not([class*="text-"]) { font-size: clamp(2rem, 10vw, 2.7rem); }
+  h2:not([class*="text-"]) { font-size: clamp(1.7rem, 8vw, 2.2rem); }
+  h3:not([class*="text-"]) { font-size: clamp(1.3rem, 6.5vw, 1.75rem); }
+  h4:not([class*="text-"]) { font-size: clamp(1.1rem, 5.5vw, 1.35rem); }
+}
+
+.sacred-page {
+  position: relative;
+  isolation: isolate;
+  color: #24324a;
+}
+
+.sacred-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(253, 252, 255, 0.90), rgba(255, 255, 255, 0.94)),
+    url("./assets/landing/light-horizon.webp") center 18% / cover no-repeat;
+  opacity: 0.50;
+}
+
+.sacred-card {
+  border-color: rgba(196, 169, 76, 0.22) !important;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 244, 198, 0.24), transparent 38%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(249, 248, 255, 0.93)) !important;
+  box-shadow:
+    0 18px 48px rgba(91, 69, 216, 0.075),
+    0 2px 10px rgba(81, 62, 160, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82) !important;
+}
+
+.sacred-page .text-slate-400 {
+  color: #52627a !important;
+}
+
+.sacred-page .text-slate-500 {
+  color: #40516a !important;
+}
+
+.sacred-page .text-slate-600 {
+  color: #31425a !important;
+}
+
+.sacred-page .text-indigo-500 {
+  color: #4f46e5 !important;
+}
+
+.sacred-page .text-amber-700 {
+  color: #8b6f24 !important;
+}
+
+.sacred-page aside .text-slate-400 {
+  color: #cbd5e1 !important;
+}
+
+.sacred-page .prose {
+  color: #334155;
+  font-size: 1.08rem;
+  line-height: 1.85;
+}
+
+.sacred-page .prose p {
+  margin-top: 0.9rem;
+  margin-bottom: 0.9rem;
+}
 
 .school-name {
   background: linear-gradient(135deg, #b8860b 0%, #ffd700 100%);
@@ -44,60 +155,86 @@ h4 { font-size: 1.4rem; }
 }
 
 /* 🌟 BOTONES – profesionales, claros y con luz */
-button, 
-.button,
-a.bg-indigo-600,
-a.bg-green-600,
-a.bg-purple-600,
-a.bg-white,
-button.bg-indigo-600 {
+:where(
+  .button,
+  button.bg-indigo-600,
+  button.bg-green-600,
+  button.bg-purple-600,
+  button.bg-slate-100,
+  button.bg-slate-200,
+  button.bg-white,
+  a.bg-indigo-600,
+  a.bg-green-600,
+  a.bg-purple-600,
+  a.bg-slate-100,
+  a.bg-slate-200,
+  a.bg-white
+) {
   font-size: 1rem !important;
   padding: 0.75rem 1.5rem !important;
   border-radius: 0.75rem !important;
   font-weight: 600 !important;
   letter-spacing: 0.3px;
-  transition: all 0.3s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+:where(button, a, label, input, textarea, select) {
+  -webkit-tap-highlight-color: rgba(99, 102, 241, 0.12);
+}
+
+:where(button, a, label, input, textarea, select):focus-visible {
+  outline: 3px solid rgba(111, 91, 214, 0.22);
+  outline-offset: 2px;
+}
+
+:where(button, a, label):active {
+  transform: translateY(1px);
+}
+
+:where(button, a, label):hover {
+  text-decoration: none;
 }
 
 /* Mejora el contraste de botones primarios (índigo) */
-.bg-indigo-600 {
+:where(button.bg-indigo-600, a.bg-indigo-600) {
   background-color: #4f46e5 !important;
   color: #ffffff !important;
 }
-.bg-indigo-600:hover {
+:where(button.bg-indigo-600, a.bg-indigo-600):hover {
   background-color: #4338ca !important;
-  box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.22);
 }
 
 /* Botones "Entrar" (verde) – amables y claros */
-.bg-green-600 {
+:where(button.bg-green-600, a.bg-green-600) {
   background-color: #059669 !important;
   color: #ffffff !important;
 }
-.bg-green-600:hover {
+:where(button.bg-green-600, a.bg-green-600):hover {
   background-color: #047857 !important;
-  box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3);
+  box-shadow: 0 10px 24px rgba(5, 150, 105, 0.20);
 }
 
 /* Botones premium (púrpura) */
-.bg-purple-600 {
+:where(button.bg-purple-600, a.bg-purple-600) {
   background-color: #7c3aed !important;
   color: #ffffff !important;
 }
-.bg-purple-600:hover {
+:where(button.bg-purple-600, a.bg-purple-600):hover {
   background-color: #6d28d9 !important;
-  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 10px 24px rgba(124, 58, 237, 0.20);
 }
 
 /* Botones outline (explorar módulos, inscribirse) */
-.bg-indigo-50 {
+:where(button.bg-indigo-50, a.bg-indigo-50) {
   background-color: #eef2ff !important;
   color: #4f46e5 !important;
-  border: 2px solid #c7d2fe !important;
+  border-color: #c7d2fe !important;
 }
-.bg-indigo-50:hover {
+:where(button.bg-indigo-50, a.bg-indigo-50):hover {
   background-color: #e0e7ff !important;
   border-color: #4f46e5 !important;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.09);
 }
 
 /* Botones de navegación (Inicio, Cursos, Admin, Iniciar sesión, Cerrar sesión) */
@@ -113,27 +250,319 @@ nav a.bg-indigo-600 {
   color: #fff !important;
 }
 
+@media (max-width: 640px) {
+  nav a,
+  nav button {
+    font-size: 0.95rem !important;
+    padding: 0.46rem 0.78rem !important;
+  }
+
+  nav a.bg-indigo-600 {
+    max-width: 104px;
+    padding: 0.58rem 0.78rem !important;
+    font-size: 0.95rem !important;
+    line-height: 1.18 !important;
+    text-align: center;
+  }
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: #4f46e5;
+}
+
+input:not([type="radio"]):not([type="checkbox"]),
+textarea,
+select {
+  color: #263348;
+  background-color: rgba(255, 255, 255, 0.96);
+}
+
+input:not([type="radio"]):not([type="checkbox"])::placeholder,
+textarea::placeholder {
+  color: #76849a;
+}
+
+input:not([type="radio"]):not([type="checkbox"]):focus,
+textarea:focus,
+select:focus {
+  border-color: rgba(111, 91, 214, 0.45) !important;
+  box-shadow:
+    0 0 0 4px rgba(111, 91, 214, 0.10),
+    0 8px 22px rgba(91, 69, 216, 0.06);
+}
+
 /* 🌟 Título principal del hero (elegante y armónico) */
 .hero-title {
+
   font-family: 'Playfair Display', serif;
+
   font-weight: 700;
+
   font-size: 2.5rem;
-  line-height: 1.2;
-  letter-spacing: 0.5px;
-  color: #1e293b;
-  text-shadow: 0 2px 10px rgba(30, 41, 59, 0.08);
+
+  line-height: 1.15;
+
+  letter-spacing: 1px;
+
+  color: #24324a;
+
+  text-shadow:
+    0 2px 12px rgba(36, 50, 74, 0.05);
+
   text-transform: uppercase;
+
   margin: 0;
+
+}
+
+.hero-portal {
+  padding-top: 2.75rem;
+  padding-bottom: 4.5rem;
+}
+
+.hero-title-portal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  background: linear-gradient(135deg, #caa75c 0%, #7c5cff 58%, #4f46e5 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.04;
+  text-shadow: 0 0 22px rgba(124, 92, 255, 0.10);
+  margin-bottom: 1.85rem;
+  max-width: 820px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-title-kicker {
+  display: block;
+  font-size: clamp(1.65rem, 3vw, 2.85rem);
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+}
+
+.hero-title-main {
+  display: block;
+  font-size: clamp(1.9rem, 3.45vw, 3.25rem);
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+}
+
+.hero-logo-compact {
+  width: min(218px, 48vw);
+  margin: 0 auto;
+}
+
+.hero-logo-compact > div {
+  margin-bottom: 0 !important;
+}
+
+.hero-logo-compact img {
+  width: 100% !important;
+  max-width: 218px !important;
+}
+
+.platform-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin-top: 1.25rem;
+  margin-bottom: 3rem;
+  padding: 4.7rem 1.5rem 5.25rem;
+  border: 1px solid rgba(184, 134, 11, 0.24);
+  border-radius: 2rem;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(252, 250, 255, 0.95)),
+    url("./assets/landing/light-horizon.webp") center 62% / cover no-repeat,
+    #fbfaff;
+  box-shadow:
+    0 28px 70px rgba(91, 69, 216, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.platform-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 50% 12%, rgba(255, 250, 232, 0.70), transparent 31%),
+    radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.76), transparent 44%),
+    radial-gradient(circle at 50% 58%, rgba(123, 47, 190, 0.08), transparent 42%);
+}
+
+.platform-seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 142px;
+  height: 142px;
+  margin: 0 auto 2rem;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 18px 48px rgba(123, 47, 190, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.platform-seal-image {
+  width: 112px;
+  height: 112px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.platform-hero-eyebrow {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 1.25rem;
+  color: #4e3b13;
+  font-size: clamp(1rem, 1.3vw, 1.14rem);
+  font-weight: 700;
+  letter-spacing: 0.155em;
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.72);
+}
+
+.platform-hero-title {
+  margin: 0 auto;
+  max-width: 860px;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 6.25vw, 4.95rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  background: linear-gradient(100deg, #6f4f1d 0%, #6946c7 50%, #2f2aa8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.62));
+  text-align: center;
+}
+
+.platform-hero-phrase {
+  max-width: 720px;
+  margin: 1.9rem auto 0;
+  color: #253248;
+  font-size: clamp(1.16rem, 2.25vw, 1.52rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.65;
+  text-align: center;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.76);
 }
 
 @media (max-width: 640px) {
   .hero-title {
     font-size: 1.8rem;
   }
+
+  .hero-portal {
+    padding-top: 2.4rem;
+    padding-bottom: 3.5rem;
+  }
+
+  .hero-title-portal {
+    gap: 0.18rem;
+    margin-bottom: 1.35rem;
+    max-width: 92vw;
+  }
+
+  .hero-title-kicker,
+  .hero-title-main {
+    white-space: normal;
+  }
+
+  .hero-logo-compact {
+    width: min(154px, 44vw);
+  }
+
+  .hero-logo-compact img {
+    max-width: 154px !important;
+  }
+
+  .platform-hero {
+    padding: 3.35rem 1rem 3.65rem;
+    border-radius: 1.5rem;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(252, 250, 255, 0.97)),
+      url("./assets/landing/light-horizon.webp") center 65% / cover no-repeat,
+      #fbfaff;
+  }
+
+  .platform-seal {
+    width: 118px;
+    height: 118px;
+    margin-bottom: 1.6rem;
+  }
+
+  .platform-seal-image {
+    width: 92px;
+    height: 92px;
+  }
+
+  .platform-hero-eyebrow {
+    color: #473511;
+    font-size: 1rem;
+    letter-spacing: 0.082em;
+    line-height: 1.45;
+  }
+
+  .platform-hero-title {
+    font-size: clamp(2.42rem, 12vw, 3.58rem);
+    line-height: 1.06;
+  }
+
+  .platform-hero-phrase {
+    color: #253248;
+    font-size: clamp(1.2rem, 5.5vw, 1.38rem);
+    line-height: 1.58;
+  }
+
+  main .text-xs,
+  .sacred-page .text-xs {
+    font-size: 0.92rem !important;
+    line-height: 1.55 !important;
+  }
+
+  main .text-sm,
+  .sacred-page .text-sm {
+    font-size: 1rem !important;
+    line-height: 1.62 !important;
+  }
+
+  main .text-slate-400,
+  .sacred-page .text-slate-400 {
+    color: #64748b !important;
+  }
+
+  main .text-slate-500,
+  .sacred-page .text-slate-500 {
+    color: #475569 !important;
+  }
+
+  main .text-indigo-500,
+  .sacred-page .text-indigo-500 {
+    color: #4f46e5 !important;
+  }
+
+  .sacred-page .prose {
+    font-size: 1.13rem;
+    line-height: 1.9;
+  }
 }
 
 /* 🌟 BOTONES REDONDOS (para los del hero) */
-.rounded-full {
+.hero-pill {
   border-radius: 9999px !important;
   font-size: 1rem;
   padding: 0.75rem 1.5rem !important;
@@ -166,3 +595,715 @@ nav a.bg-indigo-600 {
 .ProseMirror blockquote { border-left: 3px solid #6366f1; padding-left: 1rem; color: #64748b; font-style: italic; margin: 0.5rem 0; }
 .ProseMirror strong { font-weight: 600; }
 .ProseMirror em { font-style: italic; }
+
+.access-total-secondary {
+  background-color: #ffffff !important;
+  color: #5b45d8 !important;
+  border: 1px solid #d8d4ff !important;
+  box-shadow: 0 6px 18px rgba(91, 69, 216, 0.06);
+}
+
+.access-total-secondary:hover {
+  background-color: #f5f3ff !important;
+  color: #4f46e5 !important;
+  border-color: #bdb4ff !important;
+  box-shadow: 0 10px 24px rgba(91, 69, 216, 0.12);
+}
+
+.access-total-treasure {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(184, 134, 11, 0.24);
+  background:
+    radial-gradient(circle at 50% -4%, rgba(255, 242, 190, 0.56), transparent 36%),
+    radial-gradient(circle at 14% 22%, rgba(124, 92, 255, 0.09), transparent 28%),
+    radial-gradient(circle at 88% 80%, rgba(30, 111, 217, 0.055), transparent 26%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(250, 248, 255, 0.94) 50%, rgba(255, 252, 242, 0.94));
+  box-shadow:
+    0 22px 55px rgba(91, 69, 216, 0.075),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.access-total-treasure::before,
+.access-total-treasure::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.access-total-treasure::before {
+  inset: 14px;
+  border: 1px solid rgba(184, 134, 11, 0.16);
+  border-radius: 1rem;
+}
+
+.access-total-treasure::after {
+  top: -42px;
+  left: 50%;
+  width: 220px;
+  height: 220px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 224, 130, 0.30), transparent 64%);
+  transform: translateX(-50%);
+}
+
+.access-total-eyebrow {
+  margin-bottom: 0.85rem;
+  color: #5c4414;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.access-total-treasure h2 {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+  color: #24324a !important;
+  letter-spacing: 0.01em;
+}
+
+.access-total-treasure p {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sacred-page p.text-sm,
+.sacred-page div.text-sm,
+.sacred-page span.text-sm {
+  font-size: 1.04rem !important;
+  line-height: 1.68 !important;
+}
+
+.sacred-page p.text-xs,
+.sacred-page div.text-xs,
+.sacred-page span.text-xs {
+  font-size: 0.94rem !important;
+  line-height: 1.58 !important;
+}
+
+.sacred-page .text-\[\#d4af37\] {
+  color: #8b6f24 !important;
+}
+
+.sacred-footer-phrase {
+  color: #506076;
+  font-size: 0.94rem;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+}
+
+.payment-choice {
+  border: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.payment-choice:hover {
+  border-color: #c7d2fe;
+  background: #f8f9ff;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.06);
+  transform: translateY(-1px);
+}
+
+.payment-choice-selected {
+  border-color: #a5b4fc;
+  background: rgba(238, 242, 255, 0.82);
+  box-shadow: 0 8px 22px rgba(79, 70, 229, 0.08);
+}
+
+.payment-choice-selected.payment-choice-mercadopago {
+  border-color: #bae6fd;
+  background: rgba(240, 249, 255, 0.86);
+  box-shadow: 0 8px 22px rgba(14, 165, 233, 0.08);
+}
+
+main :where(.text-xs):not(.text-\[11px\]) {
+  font-size: 0.98rem !important;
+  line-height: 1.6 !important;
+}
+
+main :where(.text-sm) {
+  font-size: 1.08rem !important;
+  line-height: 1.7 !important;
+}
+
+main :where(.text-slate-400) {
+  color: #4f6078 !important;
+}
+
+main :where(.text-slate-500) {
+  color: #31425a !important;
+}
+
+main :where(.text-slate-600) {
+  color: #26384f !important;
+}
+
+main :where(label.text-sm) {
+  font-weight: 600;
+  color: #334155 !important;
+}
+
+@media (max-width: 640px) {
+  main :where(.text-xs):not(.text-\[11px\]) {
+    font-size: 1.02rem !important;
+    line-height: 1.64 !important;
+  }
+
+  main :where(.text-sm) {
+    font-size: 1.12rem !important;
+    line-height: 1.72 !important;
+  }
+
+  main :where(.text-base) {
+    font-size: 1.1rem !important;
+    line-height: 1.72 !important;
+  }
+}
+
+main :where(.rounded-2xl, .rounded-xl):not(img):not(.platform-seal) {
+  border-color: rgba(196, 169, 76, 0.18);
+}
+
+main :where(.shadow-sm, .shadow-md, .shadow-lg):not(nav *) {
+  box-shadow:
+    0 16px 42px rgba(91, 69, 216, 0.07),
+    0 2px 10px rgba(91, 69, 216, 0.035) !important;
+}
+
+main :where(img) {
+  filter: saturate(1.02) contrast(1.01);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Capa final de armonia responsive: lectura comoda en PC, tablet y celular */
+html {
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+main,
+.sacred-page {
+  scroll-margin-top: 6rem;
+}
+
+main :where(p, li, label, input, textarea, select, button, a) {
+  overflow-wrap: anywhere;
+}
+
+main :where(p, li) {
+  max-width: 72ch;
+}
+
+main :where(.sacred-card, .access-total-treasure) {
+  backdrop-filter: blur(12px);
+}
+
+main :where(.sacred-card, .access-total-treasure, .payment-choice) {
+  transform: translateZ(0);
+}
+
+main :where(.sacred-card:hover, .access-total-treasure:hover) {
+  border-color: rgba(196, 169, 76, 0.26) !important;
+}
+
+main :where(a.text-indigo-600, button.text-indigo-600) {
+  color: #4438d1 !important;
+}
+
+main :where(a.text-indigo-600:hover, button.text-indigo-600:hover) {
+  color: #312e9f !important;
+}
+
+main :where(.text-amber-700) {
+  color: #755714 !important;
+}
+
+main :where(.bg-amber-50) {
+  background-color: rgba(255, 251, 235, 0.94) !important;
+}
+
+main :where(.border-amber-100) {
+  border-color: rgba(217, 181, 72, 0.28) !important;
+}
+
+.platform-hero {
+  max-width: 1040px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.platform-seal {
+  position: relative;
+}
+
+.platform-seal::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: inherit;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  pointer-events: none;
+}
+
+.platform-hero-title,
+.platform-hero-phrase,
+.platform-hero-eyebrow {
+  position: relative;
+}
+
+.sacred-footer-phrase {
+  max-width: min(680px, 92vw);
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.75;
+}
+
+main img.aspect-\[16\/10\] {
+  aspect-ratio: 16 / 9;
+}
+
+main .group:hover img {
+  filter: saturate(1.04) contrast(1.02) brightness(1.01);
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  body {
+    font-size: 1.18rem;
+  }
+
+  nav > div {
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+    gap: 1rem;
+  }
+
+  .platform-hero {
+    margin-top: 1rem;
+    margin-bottom: 2.5rem;
+    padding: 4.25rem 1.6rem 4.75rem;
+    border-radius: 1.75rem;
+    background-position: center 66%;
+  }
+
+  .platform-seal {
+    width: 132px;
+    height: 132px;
+    margin-bottom: 1.75rem;
+  }
+
+  .platform-seal-image {
+    width: 104px;
+    height: 104px;
+  }
+
+  .platform-hero-title {
+    font-size: clamp(3.1rem, 7.4vw, 4.3rem);
+    max-width: 760px;
+  }
+
+  .platform-hero-phrase {
+    font-size: 1.34rem;
+    max-width: 640px;
+  }
+
+  main :where(.text-xs):not(.text-\[11px\]) {
+    font-size: 1rem !important;
+  }
+
+  main :where(.text-sm) {
+    font-size: 1.1rem !important;
+  }
+
+  main img.aspect-\[16\/10\] {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 760px) {
+  nav > div {
+    align-items: center !important;
+    gap: 0.6rem;
+    padding: 0.8rem 1rem !important;
+  }
+
+  nav > div > a:first-child {
+    flex: 0 0 auto;
+  }
+
+  nav > div > div {
+    gap: 0.4rem !important;
+  }
+
+  .sacred-page > .max-w-5xl,
+  .sacred-page.max-w-6xl {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    background:
+      radial-gradient(circle at 50% -8%, rgba(255, 244, 205, 0.40), transparent 34%),
+      radial-gradient(circle at 100% 18%, rgba(124, 92, 255, 0.055), transparent 34%),
+      #faf8ff;
+  }
+
+  .sacred-page::before {
+    background:
+      linear-gradient(rgba(253, 252, 255, 0.92), rgba(255, 255, 255, 0.96)),
+      url("./assets/landing/light-horizon.webp") center 28% / cover no-repeat;
+    opacity: 0.54;
+  }
+
+  .platform-hero {
+    margin-top: 0.7rem;
+    margin-bottom: 2.35rem;
+    padding: 3.15rem 1rem 3.55rem;
+    border-radius: 1.35rem;
+    border-color: rgba(184, 134, 11, 0.28);
+    box-shadow:
+      0 18px 44px rgba(91, 69, 216, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .platform-seal {
+    width: 112px;
+    height: 112px;
+    margin-bottom: 1.45rem;
+  }
+
+  .platform-seal::after {
+    inset: -9px;
+  }
+
+  .platform-seal-image {
+    width: 88px;
+    height: 88px;
+  }
+
+  .platform-hero-eyebrow {
+    max-width: 18rem;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 1rem;
+    color: #46330f;
+    font-size: 1.02rem;
+    letter-spacing: 0.07em;
+  }
+
+  .platform-hero-title {
+    max-width: 19rem;
+    color: #4438d1;
+    font-size: clamp(2.45rem, 11.4vw, 3.18rem);
+    line-height: 1.04;
+  }
+
+  .platform-hero-phrase {
+    max-width: 20rem;
+    margin-top: 1.45rem;
+    font-size: 1.24rem;
+    line-height: 1.6;
+  }
+
+  .sacred-card,
+  .access-total-treasure {
+    border-radius: 1.25rem !important;
+  }
+
+  main :where(.p-8) {
+    padding: 1.35rem !important;
+  }
+
+  main :where(.p-6) {
+    padding: 1.15rem !important;
+  }
+
+  main :where(.gap-6) {
+    gap: 1.15rem !important;
+  }
+
+  main img.aspect-\[16\/10\] {
+    aspect-ratio: 16 / 9;
+  }
+
+  main :where(h2.text-2xl, h2.text-3xl, h2.text-4xl) {
+    line-height: 1.18 !important;
+  }
+
+  main :where(h3.text-lg) {
+    font-size: 1.32rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .payment-choice {
+    padding: 1rem !important;
+  }
+}
+
+@media (max-width: 420px) {
+  nav a,
+  nav button {
+    font-size: 0.9rem !important;
+    padding: 0.42rem 0.62rem !important;
+  }
+
+  nav a.bg-indigo-600 {
+    max-width: 96px;
+    padding: 0.54rem 0.64rem !important;
+  }
+
+  .platform-hero {
+    padding: 2.85rem 0.85rem 3.25rem;
+  }
+
+  .platform-hero-title {
+    max-width: 17.5rem;
+    font-size: clamp(2.22rem, 12vw, 2.95rem);
+  }
+
+  .platform-hero-phrase {
+    max-width: 18.5rem;
+    font-size: 1.18rem;
+  }
+
+  .platform-hero-eyebrow {
+    max-width: 17rem;
+    font-size: 0.98rem;
+  }
+}
+
+/* Capa final de lectura movil: textos mas comodos para alumnos de vista media y mayor */
+@media (max-width: 640px) {
+  body {
+    font-size: 1.18rem;
+    line-height: 1.78;
+  }
+
+  nav > div {
+    padding-top: 0.95rem !important;
+    padding-bottom: 0.95rem !important;
+  }
+
+  nav a,
+  nav button {
+    font-size: 1.06rem !important;
+    line-height: 1.28 !important;
+    font-weight: 600 !important;
+  }
+
+  nav a:not(.bg-indigo-600),
+  nav button:not(.bg-indigo-600) {
+    color: #2f4058 !important;
+  }
+
+  nav a.text-indigo-600,
+  nav a.text-indigo-700,
+  nav .text-indigo-600,
+  nav .text-indigo-700 {
+    color: #4338ca !important;
+  }
+
+  nav img {
+    width: 2.35rem !important;
+    height: 2.35rem !important;
+  }
+
+  main :where(p, li, label, input, textarea, select) {
+    font-size: 1.13rem !important;
+    line-height: 1.74 !important;
+  }
+
+  main :where(.text-xs):not(.text-\[11px\]) {
+    font-size: 1.04rem !important;
+    line-height: 1.66 !important;
+  }
+
+  main :where(.text-sm) {
+    font-size: 1.16rem !important;
+    line-height: 1.76 !important;
+  }
+
+  main :where(.text-base) {
+    font-size: 1.18rem !important;
+    line-height: 1.78 !important;
+  }
+
+  main :where(.text-lg) {
+    font-size: 1.28rem !important;
+    line-height: 1.58 !important;
+  }
+
+  main :where(button, a.bg-indigo-600, a.bg-green-600, a.bg-purple-600, a.bg-indigo-50, .access-total-secondary) {
+    font-size: 1.06rem !important;
+    line-height: 1.35 !important;
+  }
+
+  main :where(input, textarea, select) {
+    min-height: 3rem;
+  }
+
+  main :where(.text-slate-400) {
+    color: #52627a !important;
+  }
+
+  main :where(.text-slate-500) {
+    color: #3f5068 !important;
+  }
+
+  main :where(.text-slate-600) {
+    color: #2f4058 !important;
+  }
+
+  main :where(.text-indigo-500, .text-indigo-600, .text-indigo-700, .text-blue-500, .text-blue-600, .text-blue-700) {
+    font-size: max(1.12rem, 1em) !important;
+    line-height: 1.58 !important;
+    color: #4338ca !important;
+  }
+
+  .sacred-footer-phrase {
+    font-size: 1.02rem;
+    letter-spacing: 0.06em;
+  }
+}
+
+@media (max-width: 420px) {
+  nav a,
+  nav button {
+    font-size: 1.02rem !important;
+  }
+
+  nav a.bg-indigo-600 {
+    max-width: 112px;
+  }
+
+  main :where(p, li, label, input, textarea, select) {
+    font-size: 1.12rem !important;
+  }
+
+  main :where(.text-sm) {
+    font-size: 1.14rem !important;
+  }
+
+  main :where(button, a.bg-indigo-600, a.bg-green-600, a.bg-purple-600, a.bg-indigo-50, .access-total-secondary) {
+    font-size: 1.02rem !important;
+  }
+}
+
+/* Ajustes puntuales detectados como pequenos en celular */
+@media (max-width: 640px) {
+  .sacred-page nav.text-sm {
+    font-size: 1.04rem !important;
+    line-height: 1.55 !important;
+  }
+
+  main :where(.uppercase.tracking-\[0\.16em\], .uppercase.tracking-\[0\.18em\], .uppercase.tracking-\[0\.24em\]) {
+    font-size: 1.02rem !important;
+    line-height: 1.5 !important;
+    letter-spacing: 0.11em !important;
+  }
+
+  main :where(.rounded-full.text-xs, .rounded-lg.text-xs, .rounded-xl.text-xs) {
+    font-size: 0.98rem !important;
+    line-height: 1.35 !important;
+  }
+
+  main :where(.inline-flex.text-xs, button.text-xs, a.text-xs) {
+    font-size: 0.98rem !important;
+    line-height: 1.35 !important;
+  }
+
+  main :where(.payment-choice p.text-xs, .payment-choice p.text-sm) {
+    font-size: 1.08rem !important;
+    line-height: 1.55 !important;
+  }
+
+  main :where(.payment-choice span.text-\[11px\]) {
+    font-size: 0.82rem !important;
+    line-height: 1.25 !important;
+  }
+
+  main :where(.prose, .prose p, .prose li) {
+    font-size: 1.18rem !important;
+    line-height: 1.9 !important;
+  }
+
+  aside :where(p, h4, a) {
+    font-size: 1.08rem !important;
+    line-height: 1.55 !important;
+  }
+
+  aside :where(h4.text-xs) {
+    font-size: 0.98rem !important;
+    letter-spacing: 0.09em !important;
+  }
+
+  .sacred-page textarea {
+    font-size: 1.14rem !important;
+    line-height: 1.72 !important;
+  }
+
+  .sacred-page :where(table.text-sm, table .text-xs, table button.text-xs, table span.text-xs) {
+    font-size: 0.98rem !important;
+    line-height: 1.45 !important;
+  }
+
+  .sacred-page :where(.line-clamp-2, .line-clamp-3) {
+    font-size: 1.12rem !important;
+    line-height: 1.62 !important;
+  }
+}
+
+/* Ajuste final de lectura: textos pequeños más descansados y números más claros. */
+main :where(.text-xs):not(.text-\[11px\]),
+.sacred-page :where(.text-xs):not(.text-\[11px\]) {
+  font-size: 1.02rem !important;
+  line-height: 1.66 !important;
+}
+
+main :where(.text-sm),
+.sacred-page :where(.text-sm) {
+  font-size: 1.1rem !important;
+  line-height: 1.72 !important;
+}
+
+main :where(.tabular-nums),
+.sacred-page :where(.tabular-nums) {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0 !important;
+}
+
+@media (max-width: 760px) {
+  main :where(.text-xs):not(.text-\[11px\]),
+  .sacred-page :where(.text-xs):not(.text-\[11px\]) {
+    font-size: 1.06rem !important;
+    line-height: 1.68 !important;
+  }
+
+  main :where(.text-sm),
+  .sacred-page :where(.text-sm) {
+    font-size: 1.15rem !important;
+    line-height: 1.76 !important;
+  }
+}

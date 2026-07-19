@@ -2,7 +2,10 @@ import { getFunctions, httpsCallable } from 'firebase/functions'
 
 const functions = getFunctions(undefined, 'us-central1')
 
-const PAYMENT_MODE = import.meta.env.VITE_PAYMENT_MODE || 'simulation'
+const IS_DEV = import.meta.env.DEV === true
+const PAYMENT_MODE = (IS_DEV && import.meta.env.VITE_PAYMENT_MODE === 'simulation')
+  ? 'simulation'
+  : 'production'
 
 export const PRICES = {
   course: { mxn: 300, usd: 15, eur: 14 },
@@ -16,33 +19,34 @@ export const createCheckoutSession = async ({
   provider,
   type,
   courseId = null,
-  currency = 'usd',
+  currency = 'mxn',
   duration = '1y',
+  plan = null,
   userId,
   email,
 }) => {
   if (PAYMENT_MODE === 'simulation') {
-    const metadata = JSON.stringify({ type, courseId, currency, duration, provider, userId, email })
+    const metadata = JSON.stringify({ type, courseId, currency, duration: plan || duration, provider, userId, email })
     const params = new URLSearchParams({ simulated: 'true', metadata })
     if (courseId) params.set('courseId', courseId)
     return `/pago-exitoso?${params.toString()}`
   }
 
   const fn = httpsCallable(functions, 'createCheckoutSession')
-  const result = await fn({ provider, type, courseId, currency, duration })
+  const result = await fn({ provider, type, courseId, currency, duration: plan || duration })
   return result.data.url
 }
 
 export const verifyAndGrantAccess = async (sessionId, provider) => {
-  if (PAYMENT_MODE === 'simulation') {
-    return { success: true, simulated: true }
-  }
   const fn = httpsCallable(functions, 'verifyAndGrantAccess')
   const result = await fn({ sessionId, provider })
   return result.data
 }
 
-export const suggestProvider = (currency) => {
-  if (currency === 'mxn') return 'mercadopago'
-  return 'stripe'
+export const suggestProvider = () => 'stripe'
+
+export const createBillingPortalSession = async () => {
+  const fn = httpsCallable(functions, 'createBillingPortalSession')
+  const result = await fn()
+  return result.data.url
 }

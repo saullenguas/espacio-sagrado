@@ -1,4 +1,4 @@
-# Espacio Sagrado — Plataforma de Consciencia
+# Arcturus Melquizedec — Plataforma de Consciencia
 
 Plataforma educativa consciente para cursos de meditación, consciencia y bienestar integral.
 

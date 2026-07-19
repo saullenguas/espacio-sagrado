@@ -14,11 +14,29 @@ export const revokeStudentAccess = async (uid, courseId = null) => {
   return result.data
 }
 
+export const cancelStudentSubscription = async (uid) => {
+  const fn = httpsCallable(functions, 'cancelStudentSubscription')
+  const result = await fn({ uid })
+  return result.data
+}
+
+export const validateStripePrice = async ({ priceId, planKey }) => {
+  const fn = httpsCallable(functions, 'validateStripePrice')
+  const result = await fn({ priceId, planKey })
+  return result.data
+}
+
+export const updateStudentProfile = async ({ uid, name, phone }) => {
+  const fn = httpsCallable(functions, 'updateStudentProfile')
+  const result = await fn({ uid, name, phone })
+  return result.data
+}
+
 export const deleteStudentAccount = async (uid, adminToken) => {
   const baseUrl = import.meta.env.VITE_DELETE_USER_URL
 
   if (!baseUrl) {
-    throw new Error('VITE_DELETE_USER_URL no está configurada en el archivo .env')
+    throw new Error('VITE_DELETE_USER_URL no esta configurada en el archivo .env')
   }
 
   const res = await fetch(baseUrl, {

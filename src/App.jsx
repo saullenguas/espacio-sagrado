@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom"
-import { lazy, Suspense } from "react"
+import { lazy, Suspense, useEffect } from "react"
 import { PrivateRoute } from "./components/PrivateRoute"
+import { prefetchCourses } from "./services/courseService"
 
 const Layout = lazy(() => import("./components/Layout"))
 const Login = lazy(() => import("./pages/Login"))
@@ -12,15 +13,28 @@ const Lesson = lazy(() => import("./pages/Lesson"))
 const CreateCourse = lazy(() => import("./pages/CreateCourse"))
 const CreateModule = lazy(() => import("./pages/CreateModule"))
 const CreateLesson = lazy(() => import("./pages/CreateLesson"))
-const Subscribe = lazy(() => import("./pages/Subscribe"))
+const loadSubscribe = () => import("./pages/Subscribe")
+const Subscribe = lazy(loadSubscribe)
 const Admin = lazy(() => import("./pages/Admin"))
 const AdminSettings = lazy(() => import("./pages/AdminSettings"))
 const ResetPassword = lazy(() => import("./pages/ResetPassword"))
 const Checkout = lazy(() => import("./pages/Checkout"))
 const PagoExitoso = lazy(() => import("./pages/PagoExitoso"))
 const Profile = lazy(() => import("./pages/Profile"))
+const CompleteProfile = lazy(() => import("./pages/CompleteProfile"))
+const LandingPage = lazy(() => import("./pages/LandingPage"))
+const EventPage = lazy(() => import("./pages/EventPage"))
 
 function App() {
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      loadSubscribe()
+      prefetchCourses()
+    }, 1200)
+
+    return () => window.clearTimeout(timer)
+  }, [])
+
   return (
     <Suspense
       fallback={
@@ -30,14 +44,24 @@ function App() {
       }
     >
       <Routes>
+        <Route path="/bienvenida" element={<LandingPage />} />
         <Route element={<Layout />}>
           {/* 🟢 RUTAS PÚBLICAS */}
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Register />} />
           <Route path="/" element={<Dashboard />} />
+          <Route path="/evento/:eventId" element={<EventPage />} />
           <Route path="/course/:id" element={<Course />} />
           <Route path="/suscribirse" element={<Subscribe />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route
+            path="/completar-perfil"
+            element={
+              <PrivateRoute>
+                <CompleteProfile />
+              </PrivateRoute>
+            }
+          />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/pago-exitoso" element={<PagoExitoso />} />
 

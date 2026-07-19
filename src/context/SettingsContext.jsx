@@ -2,9 +2,39 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { getSettings } from '../services/settingsService'
 
 const defaultSettings = {
-  schoolName: 'Luz y Consciencia',
-  heroPhrase: 'Un espacio para recordar quién eres',
+  schoolName: 'Arcturus Melquizedec',
+  heroPhrase: 'Un espacio para recordar quien eres',
   logoUrl: '',
+  premiumPromotion: null,
+  premiumPlans: {
+    monthly: {
+      label: 'Mensual',
+      stripePriceId: '',
+      displayPrice: 999,
+      displayCurrency: 'MXN',
+      interval: 'month',
+      intervalCount: 1,
+      active: true,
+    },
+    '6m': {
+      label: 'Semestral',
+      stripePriceId: '',
+      displayPrice: 5555,
+      displayCurrency: 'MXN',
+      interval: 'month',
+      intervalCount: 6,
+      active: true,
+    },
+    '1y': {
+      label: 'Anual',
+      stripePriceId: '',
+      displayPrice: 11000,
+      displayCurrency: 'MXN',
+      interval: 'year',
+      intervalCount: 1,
+      active: true,
+    },
+  },
 }
 
 const SettingsContext = createContext(defaultSettings)
@@ -16,7 +46,6 @@ export function SettingsProvider({ children }) {
     getSettings().then(setSettings).catch(() => {})
   }, [])
 
-  // Permite actualizar el contexto desde AdminSettings sin recargar
   const refreshSettings = async () => {
     const data = await getSettings()
     setSettings(data)
