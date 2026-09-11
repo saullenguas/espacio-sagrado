@@ -1307,3 +1307,9 @@ main :where(.tabular-nums),
     line-height: 1.76 !important;
   }
 }
+@media (max-width: 767px) {
+  .drive-player iframe {
+    top: -4% !important;
+    height: 108% !important;
+  }
+}

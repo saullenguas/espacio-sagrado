@@ -11,6 +11,7 @@ const payments = require('./payments')
 exports.createCheckoutSession = payments.createCheckoutSession
 exports.verifyAndGrantAccess = payments.verifyAndGrantAccess
 exports.createBillingPortalSession = payments.createBillingPortalSession
+exports.validatePromoCode = payments.validatePromoCode
 
 // Admin
 const adminFns = require('./admin')
@@ -18,6 +19,7 @@ exports.enrollStudentManually = adminFns.enrollStudentManually
 exports.revokeStudentAccess = adminFns.revokeStudentAccess
 exports.updateStudentProfile = adminFns.updateStudentProfile
 exports.cancelStudentSubscription = adminFns.cancelStudentSubscription
+exports.sendEventConfirmationEmail = adminFns.sendEventConfirmationEmail
 exports.deleteUserAccount = adminFns.deleteUserAccount
 exports.sendCommunityEmail = adminFns.sendCommunityEmail
 exports.validateStripePrice = adminFns.validateStripePrice

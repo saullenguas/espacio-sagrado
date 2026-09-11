@@ -127,7 +127,7 @@ exports.createCheckoutSession = onCall(
     const appUrl = process.env.APP_URL || 'https://alianzacristalina.com'
 
     try {
-      if (type === 'premium') {
+    if (type === 'premium') {
         if (provider !== 'stripe') {
           throw new HttpsError('invalid-argument', 'El acceso total renovable solo esta disponible con Stripe')
         }
@@ -145,42 +145,70 @@ exports.createCheckoutSession = onCall(
             price: plan.stripePriceId,
             quantity: 1,
           }],
-          discounts,
           metadata: { userId, type: 'premium', plan: planKey },
           subscription_data: {
             metadata: { userId, type: 'premium', plan: planKey },
           },
           success_url: appUrl + '/pago-exitoso?session_id={CHECKOUT_SESSION_ID}&provider=stripe',
           cancel_url: appUrl + '/checkout?type=premium',
+          ...(discounts.length
+            ? { discounts }
+            : { allow_promotion_codes: true }
+          ),
         })
 
         return { url: session.url }
       }
 
-      if (provider === 'stripe') {
-        const stripe = require('stripe')(STRIPE_SECRET_KEY.value())
-        const price = await getCheckoutPrice({ provider, type, currency, duration, course })
+     if (provider === 'stripe') {
+  const stripe = require('stripe')(STRIPE_SECRET_KEY.value())
+  const promoCode = typeof request.data?.promoCode === 'string'
+    ? request.data.promoCode.trim()
+    : null
 
-        const session = await stripe.checkout.sessions.create({
-          payment_method_types: ['card'],
-          mode: 'payment',
-          customer_email: email,
-          line_items: [{
-            price_data: {
-              currency,
-              unit_amount: price.finalAmount,
-              product_data: {
-                name: course?.titulo || 'Arcturus Melquizedec',
-              },
-            },
-            quantity: 1,
-          }],
-          metadata: { userId, type, courseId: courseId || '', duration: duration || '' },
-          success_url: appUrl + '/pago-exitoso?session_id={CHECKOUT_SESSION_ID}&provider=stripe',
-          cancel_url: appUrl + '/suscribirse',
-        })
-        return { url: session.url }
+  const { finalAmount: unitAmount } = await getCheckoutPrice({ provider, type, currency, course })
+
+  // Resolver promoCodeId si viene un código
+  let promoCodeId = null
+  if (promoCode) {
+    try {
+      const promoCodes = await stripe.promotionCodes.list({
+        code: promoCode.toUpperCase(),
+        active: true,
+        limit: 1,
+      })
+      if (promoCodes.data.length) {
+        promoCodeId = promoCodes.data[0].id
       }
+    } catch (e) {
+      console.warn('No se pudo validar promoCode en checkout:', e.message)
+    }
+  }
+
+  const session = await stripe.checkout.sessions.create({
+    payment_method_types: ['card'],
+    mode: 'payment',
+    customer_email: email,
+    line_items: [{
+      price_data: {
+        currency,
+        unit_amount: unitAmount,
+        product_data: {
+          name: course?.titulo || 'Espacio Sagrado',
+        },
+      },
+      quantity: 1,
+    }],
+    metadata: { userId, type, courseId: courseId || '', duration: duration || '' },
+    success_url: appUrl + '/pago-exitoso?session_id={CHECKOUT_SESSION_ID}&provider=stripe',
+    cancel_url: appUrl + '/suscribirse',
+    ...(promoCodeId
+      ? { discounts: [{ promotion_code: promoCodeId }] }
+      : { allow_promotion_codes: true }
+    ),
+  })
+  return { url: session.url }
+}
 
       if (provider === 'mercadopago') {
         const { MercadoPagoConfig, Preference } = require('mercadopago')
@@ -326,5 +354,41 @@ exports.createBillingPortalSession = onCall(
     })
 
     return { url: session.url }
+  }
+)
+exports.validatePromoCode = onCall(
+  { secrets: [STRIPE_SECRET_KEY] },
+  async (request) => {
+    if (!request.auth) throw new HttpsError('unauthenticated', 'Debes iniciar sesion')
+
+    const promoCode = typeof request.data?.promoCode === 'string'
+      ? request.data.promoCode.trim().toUpperCase()
+      : ''
+
+    if (!promoCode) throw new HttpsError('invalid-argument', 'Codigo requerido')
+
+    const stripe = require('stripe')(STRIPE_SECRET_KEY.value())
+
+    // Buscar el promotion code en Stripe
+    const promoCodes = await stripe.promotionCodes.list({
+      code: promoCode,
+      active: true,
+      limit: 1,
+    })
+
+    if (!promoCodes.data.length) {
+      throw new HttpsError('not-found', 'Codigo no valido o expirado')
+    }
+
+    const promo = promoCodes.data[0]
+    const coupon = promo.coupon
+
+    return {
+      promoCodeId: promo.id,
+      code: promoCode,
+      percent_off: coupon.percent_off || null,
+      amount_off: coupon.amount_off || null,
+      valid: true,
+    }
   }
 )

@@ -195,25 +195,47 @@ function Dashboard() {
           <p className="mt-2 text-slate-500 text-sm">
             Membresía mensual, semestral o anual. Tú eliges el ritmo que honre tu proceso.
           </p>
+            <p className="mt-5 text-amber-700 text-base sm:text-lg font-semibold max-w-2xl mx-auto leading-relaxed">
+              Comienza hoy tu camino de transformación y accede inmediatamente a toda la Escuela Arcturus Melquizedec.
+            </p>
           {premiumPromo.hasPromotion && (
             <p className="mt-4 inline-flex rounded-full border border-amber-100 bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-700">
               {premiumPromo.label || 'Promocion activa'} - {premiumPromo.percent}%
             </p>
           )}
+          <div className="mt-6 mx-auto max-w-lg rounded-2xl border border-amber-100 bg-white/80 p-5 shadow-sm">
+
+           <div className="flex items-center justify-center gap-2 py-2 text-slate-700">
+             ✨ <span>Acceso completo a todos los cursos</span>
+          </div>
+
+           <div className="flex items-center justify-center gap-2 py-2 text-slate-700">
+           🌟 <span>Encuentros y eventos exclusivos</span>
+          </div>
+
+           <div className="flex items-center justify-center gap-2 py-2 text-slate-700">
+           💎 <span>Biblioteca espiritual en crecimiento</span>
+           </div>
+
+           <div className="flex items-center justify-center gap-2 py-2 text-slate-700">
+           💛 <span>Comunidad Arcturus Melquizedec</span>
+           </div>
+
+        </div>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             {user ? (
               <Link
                 to="/checkout?type=premium"
                 className="access-total-secondary inline-block px-6 py-2.5 rounded-xl text-sm font-semibold transition"
               >
-                Elegir membresía
+                ✨ INSCRIBIRME AHORA
               </Link>
             ) : (
               <Link
                 to="/registro?type=premium"
                 className="access-total-secondary inline-block px-6 py-2.5 rounded-xl text-sm font-semibold transition"
               >
-                Iniciar inscripción
+                ✨ INSCRIBIRME AHORA
               </Link>
             )}
             <Link

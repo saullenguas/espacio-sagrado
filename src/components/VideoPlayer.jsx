@@ -5,9 +5,19 @@ const VideoPlayer = ({ url, title = 'Video de la lección' }) => {
   const [isLoading, setIsLoading] = useState(true)
   const [hasError, setHasError] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
   const containerRef = useRef(null)
 
   const embedUrl = url ? getVideoEmbedUrl(url) : null
+  const isDrive = embedUrl?.includes('drive.google.com') ?? false
+
+  useEffect(() => {
+    const mql = window.matchMedia('(max-width: 640px)')
+    setIsMobile(mql.matches)
+    const handler = (e) => setIsMobile(e.matches)
+    mql.addEventListener('change', handler)
+    return () => mql.removeEventListener('change', handler)
+  }, [])
 
   useEffect(() => {
     if (!embedUrl) return undefined
@@ -43,10 +53,14 @@ const VideoPlayer = ({ url, title = 'Video de la lección' }) => {
     )
   }
 
+  const driveOffsetTop = isMobile ? -22 : -44
+  const driveOffsetHeight = isMobile ? 28 : 54
+
   return (
     <div
       ref={containerRef}
-      className="relative w-full min-h-[260px] sm:min-h-0 sm:aspect-video overflow-hidden rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 shadow-[0_18px_45px_rgba(79,70,229,0.18)]"
+      className={`relative w-full overflow-hidden rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 shadow-[0_18px_45px_rgba(79,70,229,0.18)] ${isDrive ? 'drive-player' : ''}`}
+      style={{ paddingBottom: '56.25%', height: 0 }}
     >
       {!isVisible && (
         <div className="absolute inset-0 flex items-center justify-center p-6">
@@ -68,7 +82,11 @@ const VideoPlayer = ({ url, title = 'Video de la lección' }) => {
         <iframe
           src={embedUrl}
           title={title}
-          className="absolute left-0 top-0 h-full w-full"
+          className="absolute left-0 w-full border-0"
+          style={{
+            top: isDrive ? `${driveOffsetTop}px` : '0',
+            height: isDrive ? `calc(100% + ${driveOffsetHeight}px)` : '100%',
+          }}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           loading="lazy"

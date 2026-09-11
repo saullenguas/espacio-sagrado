@@ -55,9 +55,18 @@ const assertCourseExists = async (courseId) => {
 const isPremiumActive = (user) => user.premiumExpiry?.toMillis?.() > Date.now()
 const hasHadPremium = (user) => !!user.premiumExpiry
 const hasCourses = (user) => Array.isArray(user.enrolledCourses) && user.enrolledCourses.length > 0
-const hasManagedStripeSubscription = (user) =>
-  user?.subscription?.provider === 'stripe' &&
-  ['active', 'past_due', 'canceling'].includes(user.subscription.status)
+const hasManagedStripeSubscription = (user) => {
+  if (user?.subscription?.provider !== 'stripe') return false
+  if (!['active', 'past_due', 'canceling'].includes(user.subscription.status)) return false
+  
+  // Si la fecha ya venció, no proteger
+  const expiry = user.premiumExpiry?.toMillis?.() || 
+    (user.premiumExpiry ? new Date(user.premiumExpiry).getTime() : null)
+  
+  if (expiry && expiry < Date.now()) return false
+  
+  return true
+}
 const hasSubscriptionStatus = (user, status) => user?.subscription?.status === status
 
 const filterUsersByCommunityTarget = (users, target) => {
@@ -629,5 +638,53 @@ exports.sendCommunityEmail = onCall(
       sent,
       failed,
     }
+  }
+)
+exports.sendEventConfirmationEmail = onCall(
+  { secrets: [RESEND_API_KEY], invoker: 'public' },
+  async (request) => {
+    const { name, email, eventTitle } = request.data || {}
+
+    if (!email || !name) {
+      throw new HttpsError('invalid-argument', 'Faltan datos para el correo')
+    }
+
+    const { Resend } = require('resend')
+    const resend = new Resend(RESEND_API_KEY.value())
+
+    const html = `
+      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px 24px">
+        <div style="text-align:center;margin-bottom:24px">
+          <p style="font-size:18px;font-weight:700;color:#4338ca;margin:0">Arcturus Melquizedec</p>
+          <p style="font-size:12px;color:#94a3b8;margin:4px 0 0">Plataforma de Consciencia</p>
+        </div>
+        <p style="font-size:11px;font-weight:700;letter-spacing:0.16em;color:#6366f1;text-transform:uppercase">
+          Confirmación de registro
+        </p>
+        <h2 style="font-size:24px;font-weight:700;color:#1e293b;margin:8px 0 16px">
+          Tu lugar está reservado ✦
+        </h2>
+        <p style="color:#475569;line-height:1.7;margin:0">Querido/a ${name},</p>
+        <p style="color:#475569;line-height:1.7;margin:16px 0 0">
+          Tu registro para <strong>${eventTitle || 'el evento'}</strong> ha sido confirmado.
+          Pronto recibirás los detalles del encuentro. Estamos felices de que formes parte de este espacio sagrado.
+        </p>
+        <p style="color:#475569;line-height:1.7;margin:16px 0 0">
+          Con amor y luz,<br/>Arcturus Melquizedec
+        </p>
+        <p style="margin-top:40px;text-align:center;font-size:12px;color:#cbd5e1;line-height:1.6">
+          Si no deseas recibir más comunicaciones, responde este correo con "cancelar suscripción".
+        </p>
+      </div>
+    `
+
+    await resend.emails.send({
+      from: 'Arcturus Melquizedec <no-reply@alianzacristalina.com>',
+      to: email,
+      subject: `Tu registro está confirmado — ${eventTitle || 'Evento'}`,
+      html,
+    })
+
+    return { ok: true }
   }
 )

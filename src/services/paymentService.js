@@ -24,6 +24,7 @@ export const createCheckoutSession = async ({
   plan = null,
   userId,
   email,
+   promoCode = null,
 }) => {
   if (PAYMENT_MODE === 'simulation') {
     const metadata = JSON.stringify({ type, courseId, currency, duration: plan || duration, provider, userId, email })
@@ -33,7 +34,7 @@ export const createCheckoutSession = async ({
   }
 
   const fn = httpsCallable(functions, 'createCheckoutSession')
-  const result = await fn({ provider, type, courseId, currency, duration: plan || duration })
+  const result = await fn({ provider, type, courseId, currency, duration: plan || duration, promoCode })
   return result.data.url
 }
 

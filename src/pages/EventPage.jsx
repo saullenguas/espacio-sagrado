@@ -59,7 +59,7 @@ function EventPage() {
     setMessage(null)
 
     try {
-      const result = await createEventRegistration(eventId, form, user)
+      const result = await createEventRegistration(eventId, form, user, event.title)
       setMessage({
         type: 'success',
         text: result.alreadyRegistered

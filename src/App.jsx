@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom"
 import { lazy, Suspense, useEffect } from "react"
 import { PrivateRoute } from "./components/PrivateRoute"
 import { prefetchCourses } from "./services/courseService"
+import ScrollToTop from "./components/ScrollToTop"
 
 const Layout = lazy(() => import("./components/Layout"))
 const Login = lazy(() => import("./pages/Login"))
@@ -43,6 +44,7 @@ function App() {
         </div>
       }
     >
+      <ScrollToTop />
       <Routes>
         <Route path="/bienvenida" element={<LandingPage />} />
         <Route element={<Layout />}>
@@ -137,7 +139,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
-      </Suspense>
+    </Suspense>
   )
 }
 

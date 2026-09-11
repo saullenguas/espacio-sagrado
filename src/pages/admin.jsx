@@ -378,36 +378,53 @@ function Admin() {
     }
   }
 
-  const handleRevokeAccess = async (uid, email) => {
-    if (!window.confirm(`¿Revocar el acceso de ${email}?\n\nSu cuenta permanece activa pero sin acceso a cursos.`)) return
-    setActionLoading(uid + '_revoke')
-    try {
-      await revokeStudentAccess(uid)
-      await new Promise(r => setTimeout(r, 1000))
-      await loadUsers()
-    } catch (error) {
-      console.error('Error revocando acceso:', error)
-      alert('Error al revocar el acceso.')
-    } finally {
-      setActionLoading(null)
+const handleRevokeAccess = async (uid, email) => {
+  if (!window.confirm(`¿Revocar el acceso de ${email}?\n\nSu cuenta permanece activa pero sin acceso a cursos.`)) return
+  setActionLoading(uid + '_revoke')
+  try {
+    await revokeStudentAccess(uid)
+    await new Promise(r => setTimeout(r, 1000))
+    await loadUsers()
+  } catch (error) {
+    console.error('Error revocando acceso:', error)
+    alert('Error al revocar el acceso.')
+  } finally {
+    setActionLoading(null)
+  }
+}
+
+const handleDeleteUser = async (uid, email) => {
+  const student = users.find(u => u.uid === uid)
+
+  if (student?.rawPremiumExpiry) {
+    const expiry = student.rawPremiumExpiry?.toDate ? student.rawPremiumExpiry.toDate() : new Date(student.rawPremiumExpiry)
+    const now = new Date()
+    if (expiry > now) {
+      const expiryFormatted = expiry.toLocaleDateString('es-MX', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      })
+      alert(`Este alumno tiene acceso activo hasta el ${expiryFormatted}.\n\nPrimero revoca su acceso o usa "Revocar acceso" antes de eliminar.`)
+      return
     }
   }
 
-  const handleDeleteUser = async (uid, email) => {
-    if (!window.confirm(`Eliminar la cuenta de ${email} permanentemente?` + '`n`nSe borrara de Auth y Firestore. Esta accion no se puede deshacer.')) return
-    setActionLoading(uid + '_delete')
-    try {
-      const auth = getAuth()
-      const token = await auth.currentUser.getIdToken()
-      await deleteStudentAccount(uid, token)
-      setUsers(prev => prev.filter(u => u.uid !== uid))
-    } catch (error) {
-      console.error('Error eliminando usuario:', error)
-      alert('Error al eliminar la cuenta: ' + error.message)
-    } finally {
-      setActionLoading(null)
-    }
+  if (!window.confirm(
+    `⚠️ ¿Eliminar la cuenta de ${email} permanentemente?\n\nSe borrará de Auth y Firestore.\nEsta acción no se puede deshacer.`
+  )) return
+
+  setActionLoading(uid + '_delete')
+  try {
+    const auth = getAuth()
+    const token = await auth.currentUser.getIdToken()
+    await deleteStudentAccount(uid, token)
+    setUsers(prev => prev.filter(u => u.uid !== uid))
+  } catch (error) {
+    console.error('Error eliminando usuario:', error)
+    alert('Error al eliminar la cuenta: ' + error.message)
+  } finally {
+    setActionLoading(null)
   }
+}
 
   const handleAddAdmin = async (e) => {
     e.preventDefault()
@@ -688,7 +705,10 @@ function Admin() {
     if (u.enrolledCourses.length > 0) {
       return {
         label: 'Curso pagado',
-        detail: `${u.enrolledCourses.length} curso${u.enrolledCourses.length === 1 ? '' : 's'}`,
+        detail: u.enrolledCourses.map(id => {
+          const course = courses.find(c => c.id === id)
+          return course?.titulo || course?.title || id
+        }).join(', '),
         className: 'bg-indigo-100 text-indigo-700 border border-indigo-200',
       }
     }
@@ -733,9 +753,17 @@ function Admin() {
     u.subscription?.provider === 'stripe' &&
     ['active', 'past_due'].includes(u.subscription?.status)
 
-  const hasProtectedSubscription = (u) =>
-    u.subscription?.provider === 'stripe' &&
-    ['active', 'past_due', 'canceling'].includes(u.subscription?.status)
+ const hasProtectedSubscription = (u) => {
+  if (!['active', 'past_due', 'canceling'].includes(u.subscription?.status)) return false
+  if (u.subscription?.provider !== 'stripe') return false
+  
+  const expiry = u.rawPremiumExpiry?.toDate ? u.rawPremiumExpiry.toDate() : 
+    u.rawPremiumExpiry ? new Date(u.rawPremiumExpiry) : null
+  
+  if (expiry && expiry < new Date()) return false
+  
+  return true
+}
 
   const getStatusSortRank = (u) => {
     const label = getStudentStatus(u).label

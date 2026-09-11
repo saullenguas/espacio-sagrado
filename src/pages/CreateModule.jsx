@@ -11,6 +11,7 @@ function CreateModule() {
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [order, setOrder] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [loadingData, setLoadingData] = useState(!!editModuleId);
@@ -25,6 +26,7 @@ function CreateModule() {
         if (mod) {
           setTitle(mod.titulo || "");
           setDescription(mod.descripcion || "");
+          setOrder(mod.order ?? "");
         }
       } catch (error) {
         console.error("Error cargando módulo:", error);
@@ -53,11 +55,13 @@ function CreateModule() {
         await updateModule(courseId, editModuleId, {
           titulo: title,
           descripcion: description,
+          order: Number(order) || 0,
         });
       } else {
         await createModule(courseId, {
           titulo: title,
           descripcion: description,
+          order: Number(order) || 0,
         });
       }
 
@@ -118,6 +122,24 @@ function CreateModule() {
             />
           </div>
 
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Orden (1, 2, 3...)
+            </label>
+            <input
+              type="number"
+              min="1"
+              step="1"
+              placeholder="1"
+              value={order}
+              onChange={(e) => setOrder(e.target.value)}
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+            />
+            <p className="mt-1 text-xs text-slate-400">
+              Define en qué posición aparece este módulo dentro del curso.
+            </p>
+          </div>
+          
           <div className="flex gap-4 pt-4">
             <button
               type="submit"

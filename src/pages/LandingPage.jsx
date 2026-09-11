@@ -6,6 +6,8 @@ import lightHorizon from "../assets/landing/light-horizon.webp"
 import VideoPlayer from "../components/VideoPlayer"
 import Announcements from "../components/Announcements"
 import { getFeaturedReflections } from "../services/reflectionService"
+import { getSettings } from "../services/settingsService"
+import { applyPromotion } from "../services/promotionService"
 
 const landingVideoUrl = ""
 
@@ -24,9 +26,17 @@ const pillars = [
   },
 ]
 
+const PLAN_ORDER = ["monthly", "6m", "1y"]
+const PLAN_COPY = {
+  monthly: { title: "Mensual", detail: "Renovación mensual automática. Puedes cancelarla desde tu perfil." },
+  "6m": { title: "Semestral", detail: "Renovación automática cada 6 meses. Ideal para sostener tu proceso." },
+  "1y": { title: "Anual", detail: "Renovación automática anual. La opción más amplia para tu camino." },
+}
+
 function LandingPage() {
   const [reflections, setReflections] = useState([])
   const [visibleReflections, setVisibleReflections] = useState(3)
+  const [settings, setSettings] = useState(null)
 
   useEffect(() => {
     getFeaturedReflections()
@@ -36,8 +46,14 @@ function LandingPage() {
       })
   }, [])
 
+  useEffect(() => {
+    getSettings().then(setSettings).catch(() => {})
+  }, [])
+
   const displayedReflections = reflections.slice(0, visibleReflections)
   const hasMoreReflections = visibleReflections < reflections.length
+  const premiumPlans = settings?.premiumPlans || {}
+  const premiumPromotion = settings?.premiumPromotion
 
   return (
     <div className="min-h-screen overflow-hidden bg-[#0d0b2b] text-[#f0efff]">
@@ -216,6 +232,98 @@ function LandingPage() {
               <p className="mt-4">
                 La plataforma esta pensada para ser sencilla, ordenada y serena: entrar, respirar, aprender, recordar e integrar.
               </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="relative overflow-hidden border-y border-[#d4af37]/10 bg-white/[0.025] px-5 py-24">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(212,175,55,0.14),transparent_38%),rgba(13,11,43,0.62)]" />
+          <div className="relative mx-auto max-w-6xl">
+            <div className="mx-auto mb-4 max-w-2xl text-center">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-[#d4af37]">
+                El camino completo
+              </p>
+              <h2 className="text-balance text-3xl font-bold leading-tight text-white sm:text-4xl">
+                Acceso Total: todo el espacio abierto para ti
+              </h2>
+              <p className="mx-auto mt-6 max-w-2xl text-lg font-light leading-relaxed text-[#d8d3ff]">
+                Elige tu ritmo de acceso total. La renovación es automática y puedes cancelarla cuando lo sientas;
+                conservarás tu acceso hasta el final del periodo pagado.
+              </p>
+            </div>
+
+            <div className="mx-auto mt-6 grid max-w-3xl gap-4 text-left sm:grid-cols-3">
+              <div className="rounded-2xl border border-[#d4af37]/15 bg-white/[0.045] p-5">
+                <h3 className="text-sm font-bold text-white">Más accesible</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#c9c2ff]">
+                  Cuesta menos que adquirir los cursos por separado, con un solo pago recurrente.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[#d4af37]/15 bg-white/[0.045] p-5">
+                <h3 className="text-sm font-bold text-white">Mucho más contenido</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#c9c2ff]">
+                  Acceso a todo el camino completo, con mucho más valor que cualquier curso individual.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[#d4af37]/15 bg-white/[0.045] p-5">
+                <h3 className="text-sm font-bold text-white">Libertad total</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#c9c2ff]">
+                  Cancela cuando lo sientas. Tu acceso sigue activo hasta el final del periodo ya pagado.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-14 grid gap-5 md:grid-cols-3">
+              {PLAN_ORDER.map((planKey) => {
+                const plan = premiumPlans[planKey] || {}
+                const planPrice = Number(plan.displayPrice || 0)
+                const planPromo = applyPromotion(planPrice, premiumPromotion)
+                const copy = PLAN_COPY[planKey]
+
+                return (
+                  <article
+                    key={planKey}
+                    className="rounded-3xl border border-[#d4af37]/15 bg-white/[0.045] p-7 text-center shadow-[0_18px_45px_rgba(0,0,0,0.18)] transition hover:border-[#d4af37]/35 hover:bg-white/[0.065]"
+                  >
+                    <div className="mx-auto mb-6 h-px w-16 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent" />
+                    <h3 className="text-xl font-bold text-white">{plan.label || copy.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#c9c2ff]">{copy.detail}</p>
+
+                    <div className="mt-6">
+                      {planPromo.hasPromotion ? (
+                        <>
+                          <p className="text-sm text-[#c9c2ff]/60 line-through">
+                            ${planPromo.originalPrice.toLocaleString("es-MX")} {plan.displayCurrency || "MXN"}
+                          </p>
+                          <p className="text-3xl font-bold text-[#d4af37]">
+                            ${planPromo.finalPrice.toLocaleString("es-MX")} {plan.displayCurrency || "MXN"}
+                          </p>
+                          <p className="mt-1 text-xs text-[#d4af37]/80">Primer periodo con promoción.</p>
+                        </>
+                      ) : (
+                        <p className="text-3xl font-bold text-[#d4af37]">
+                          ${planPrice.toLocaleString("es-MX")} {plan.displayCurrency || "MXN"}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+
+            <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+              <Link
+                to="/"
+                className="inline-flex rounded-full bg-gradient-to-r from-[#d4af37] to-[#7b2fbe] px-8 py-3 text-sm font-bold tracking-wide text-[#0d0b2b] shadow-[0_18px_42px_rgba(212,175,55,0.20)] transition hover:brightness-110"
+              >
+                Inscríbete ahora
+              </Link>
+              <Link
+                to="/"
+                className="inline-flex rounded-full border border-[#d4af37]/35 px-8 py-3 text-sm font-semibold text-[#d4af37] transition hover:border-[#d4af37]/70 hover:bg-[#d4af37]/10"
+              >
+                Entrar a la plataforma
+              </Link>
             </div>
           </div>
         </section>

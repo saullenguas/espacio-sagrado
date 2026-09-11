@@ -16,9 +16,13 @@ const modulesRef = (courseId) =>
 const lessonsRef = (courseId, moduleId) =>
   collection(db, "courses", courseId, "modules", moduleId, "lessons");
 
+const sortByOrder = (items) =>
+  [...items].sort((a, b) => (a.order || 0) - (b.order || 0));
+
 export const getModulesByCourse = async (courseId) => {
   const snapshot = await getDocs(modulesRef(courseId));
-  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const modules = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return sortByOrder(modules);
 };
 
 export const getModuleById = async (courseId, moduleId) => {
@@ -104,7 +108,7 @@ export const getAllCoursesWithModules = async () => {
       return {
         id: courseDoc.id,
         ...courseDoc.data(),
-        modules,
+        modules: sortByOrder(modules),
       };
     })
   );
